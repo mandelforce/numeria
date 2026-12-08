@@ -1,7 +1,7 @@
 // Shared UI strings (English). Game-specific strings live in each game module.
 export default {
   'app.name': 'Numeria',
-  'home.tagline': 'Logic puzzles you can play with one hand.',
+  'home.tagline': 'Endless puzzles, always one solution.',
   'home.resume': 'Resume',
   'home.levelsSolved': '{n} of 4 levels solved',
   'home.offline': 'Works offline',

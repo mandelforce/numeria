@@ -1,7 +1,7 @@
 // Textos compartilhados (Português do Brasil).
 export default {
   'app.name': 'Numeria',
-  'home.tagline': 'Quebra-cabeças de lógica para jogar com uma mão.',
+  'home.tagline': 'Quebra-cabeças infinitos, sempre com uma única solução.',
   'home.resume': 'Continuar',
   'home.levelsSolved': '{n} de 4 níveis resolvidos',
   'home.offline': 'Funciona offline',
