@@ -4,6 +4,7 @@ import { toolButton } from '../../components/ui.js';
 import { ICONS } from '../../components/icons.js';
 import { visible, logicSolveSkyscrapers } from './solver.js';
 import { POP } from '../../utils/sums.js';
+import { explainSkyscraper } from './explain.js';
 
 // Cell state: { v: 0..n, n: notes bitmask, fixed?: given, locked?: from hint }
 // The board is an (n+2)×(n+2) grid: clue bands around the n×n playing area.
@@ -168,6 +169,14 @@ export function SkyscrapersScreen({ puzzle, savedState, api, boardEl, toolsEl, c
     }
     const d = solution[target];
     const before = state.cells[target];
+    const rc = { r: rowOf(target) + 1, c: colOf(target) + 1, d };
+    if (before.v) api.toast(api.t('hint.wrongCell', rc), { duration: 5000 });
+    else {
+      const known = state.cells.map((c, i) => (c.v === solution[i] ? c.v : 0));
+      const why = explainSkyscraper(known, n, clues, target, d);
+      const key = why.kind === 'hidden' ? `hint.hidden.${why.unit}` : why.kind === 'naked' ? 'hint.naked2' : `hint.sky.${why.kind}`;
+      api.toast(api.t(key, rc), { duration: 5000 });
+    }
     const patches = [{ i: target, before, after: { v: d, n: 0, locked: true } }];
     if (api.settings().autoClearNotes) patches.push(...clearNotePatches(target, 1 << d));
     sel = target;

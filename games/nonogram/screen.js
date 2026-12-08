@@ -1,5 +1,6 @@
 import { h, icon } from '../../utils/dom.js';
 import { lineClue, lineSolve } from './solver.js';
+import { explainNonogram } from './explain.js';
 
 // Cell state: { v: 0 empty | 1 filled | 2 marked ✕, locked?: from hint }
 // Gestures:
@@ -283,6 +284,19 @@ export function NonogramScreen({ puzzle, savedState, api, boardEl, controlsEl })
     if (target < 0) return null;
     sel = target;
     const before = state.cells[target];
+    const rc = { r: Math.floor(target / n) + 1, c: (target % n) + 1 };
+    if (before.v && (before.v === FILL) !== (solution[target] === 1)) api.toast(api.t('hint.wrongCell', rc), { duration: 5000 });
+    else {
+      const known = state.cells.map((c, i) => {
+        if (c.v === FILL && solution[i] === 1) return 1;
+        if (c.v === CROSS && solution[i] === 0) return 0;
+        return -1;
+      });
+      const why = explainNonogram(clues, n, known, target);
+      const unit = api.t(why.unit === 'col' ? 'hint.unit.col' : 'hint.unit.row');
+      const k = why.unit === 'col' ? rc.c : rc.r;
+      api.toast(api.t(`hint.ng.${why.kind}`, { ...rc, k, unit, clue: why.clue }), { duration: 5000 });
+    }
     return [{ i: target, before, after: { v: solution[target] === 1 ? FILL : CROSS, locked: true } }];
   }
 

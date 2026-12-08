@@ -11,7 +11,7 @@ const LEVELS = ['easy', 'medium', 'hard', 'expert'];
 
 test('every game follows the module contract', () => {
   const games = listGames();
-  assert.equal(games.length, 5);
+  assert.equal(games.length, 7);
   for (const g of games) {
     for (const key of ['id', 'name', 'icon', 'generatePuzzle', 'solve', 'GameScreen']) assert.ok(g[key], `${g.id} lacks ${key}`);
     for (const lang of ['en', 'pt-BR']) {

@@ -1,6 +1,6 @@
 # Numeria
 
-Offline logic puzzles for your phone: Sudoku, Kakuro, Nonogram, Killer Sudoku and Skyscrapers.
+Offline logic puzzles for your phone: Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo and Futoshiki.
 
 Every puzzle is generated on your device and has exactly one solution. Plain HTML, CSS and ES modules,
 with no framework and no runtime dependencies. It works in Safari on iOS 15 or later and in current
@@ -8,10 +8,10 @@ Chrome on Android, and it can be installed to the Home Screen.
 
 ## Features
 
-- Five games, four levels each (Easy to Expert), with endless generated puzzles
+- Seven games, four levels each (Easy to Expert), with endless generated puzzles
 - Daily puzzle with a streak
 - Share a puzzle by link or code
-- Hints, undo and redo, notes, pause and auto-save
+- Hints that explain their reasoning, undo and redo, notes, pause and auto-save
 - Statistics, dark mode, high contrast, adjustable text size
 - English and Brazilian Portuguese
 - Works offline once loaded

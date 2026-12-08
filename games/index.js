@@ -6,9 +6,13 @@ import kakuro from './kakuro/index.js';
 import nonogram from './nonogram/index.js';
 import killer from './killer/index.js';
 import skyscrapers from './skyscrapers/index.js';
+import binairo from './binairo/index.js';
+import futoshiki from './futoshiki/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
 registerGame(nonogram);
 registerGame(killer);
 registerGame(skyscrapers);
+registerGame(binairo);
+registerGame(futoshiki);

@@ -11,13 +11,13 @@ export const ACHIEVEMENTS = [
   { id: 'fifty', goal: 50, value: (s) => s.won },
   { id: 'perfect', goal: 1, value: (s) => s.perfect },
   { id: 'perfectTen', goal: 10, value: (s) => s.perfect },
-  { id: 'allGames', goal: 5, value: (s) => s.gamesWon },
+  { id: 'allGames', goal: (s) => s.gameCount, value: (s) => s.gamesWon },
   { id: 'expert', goal: 1, value: (s) => s.expertWon },
   { id: 'streak7', goal: 7, value: (s) => s.bestStreak },
 ];
 
 export function computeTotals(progress = Store.get('progress', {}), daily = Store.get('daily', {}), gameIds = listGames().map((g) => g.id)) {
-  const totals = { won: 0, perfect: 0, gamesWon: 0, expertWon: 0, bestStreak: daily.best || 0 };
+  const totals = { gameCount: gameIds.length, won: 0, perfect: 0, gamesWon: 0, expertWon: 0, bestStreak: daily.best || 0 };
   for (const id of gameIds) {
     let gameWon = 0;
     for (const level of LEVELS) {
@@ -35,7 +35,8 @@ export function computeTotals(progress = Store.get('progress', {}), daily = Stor
 
 export function getAchievements(totals = computeTotals()) {
   return ACHIEVEMENTS.map((a) => {
-    const value = Math.min(a.goal, a.value(totals));
-    return { id: a.id, goal: a.goal, value, done: value >= a.goal };
+    const goal = typeof a.goal === 'function' ? a.goal(totals) : a.goal;
+    const value = Math.min(goal, a.value(totals));
+    return { id: a.id, goal, value, done: goal > 0 && value >= goal };
   });
 }
