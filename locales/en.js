@@ -179,4 +179,6 @@ export default {
   'ach.expert.desc': 'Solve an Expert puzzle',
   'ach.streak7': 'One week',
   'ach.streak7.desc': 'Reach a 7 day daily streak',
+  'tool.fillNotes': 'Fill notes',
+  'tool.fillNotesNone': 'Notes are already up to date.',
 };

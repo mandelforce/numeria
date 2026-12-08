@@ -121,3 +121,13 @@ test('achievements derive from progress and streak', () => {
   const done = Object.fromEntries(getAchievements(computeTotals(progress, { best: 7 }, ['sudoku', 'kakuro'])).map((a) => [a.id, a.done]));
   assert.deepEqual(done, { first: true, ten: true, fifty: false, perfect: true, perfectTen: true, allGames: false, expert: true, streak7: true });
 });
+
+import { candidateMask } from '../games/sudoku/explain.js';
+
+test('candidate mask: excludes digits seen in row, column and box', () => {
+  const v = Array(81).fill(0);
+  v[1] = 2; v[9] = 3; v[20] = 5; v[40] = 9; // row, column, box peers of cell 0; cell 40 is not a peer
+  const mask = candidateMask(v, 0);
+  for (const d of [2, 3, 5]) assert.equal(mask & (1 << d), 0, `digit ${d} excluded`);
+  for (const d of [1, 4, 6, 7, 8, 9]) assert.ok(mask & (1 << d), `digit ${d} possible`);
+});

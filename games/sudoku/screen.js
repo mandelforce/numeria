@@ -90,8 +90,9 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
     boardEl.append(board);
 
     // ---------- tools & keypad ----------
+    const fillBtn = toolButton({ svg: ICONS.fill, label: api.t('tool.fillNotes'), onClick: fillNotes });
     const notesBtn = toolButton({ svg: ICONS.pencil, label: api.t('tool.notes'), onClick: toggleNotes, toggle: true });
-    toolsEl.append(notesBtn);
+    toolsEl.append(notesBtn, fillBtn);
 
     const cageInfo = cages ? h('div', { class: 'kk-runbar', 'aria-live': 'polite' }, h('span', { class: 'kk-run' })) : null;
     const keypad = createKeypad({ onDigit: input, onErase: erase });
@@ -113,6 +114,20 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
     }
 
     const editable = (cell) => !cell.fixed && !cell.locked;
+
+    // Pencil in every digit that no peer already uses, in one undoable move.
+    function fillNotes() {
+      const patches = [];
+      state.cells.forEach((cell, i) => {
+        if (cell.v || !editable(cell)) return;
+        let mask = 0;
+        for (let d = 1; d <= 9; d++) mask |= 1 << d;
+        for (const p of peers[i]) if (state.cells[p].v) mask &= ~(1 << state.cells[p].v);
+        if (mask !== cell.n) patches.push({ i, before: cell, after: { ...cell, n: mask } });
+      });
+      if (!patches.length) return api.toast(api.t('tool.fillNotesNone'));
+      api.commit(patches);
+    }
 
     function clearNotePatches(i, bit) {
       const out = [];

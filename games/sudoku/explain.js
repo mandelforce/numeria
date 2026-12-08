@@ -17,6 +17,13 @@ function canHold(values, i, d) {
   return true;
 }
 
+// Bitmask of digits that can still go in cell i (bit d set = digit d possible), from row, column and box only.
+export function candidateMask(values, i) {
+  let mask = 0;
+  for (let d = 1; d <= 9; d++) if (canHold(values, i, d)) mask |= 1 << d;
+  return mask;
+}
+
 export function explainPlacement(values, i, digit) {
   if (values[i]) return { kind: 'other' };
   let count = 0;

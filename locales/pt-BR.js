@@ -179,4 +179,6 @@ export default {
   'ach.expert.desc': 'Resolva um puzzle Especialista',
   'ach.streak7': 'Uma semana',
   'ach.streak7.desc': 'Chegue a 7 dias seguidos no desafio diário',
+  'tool.fillNotes': 'Preencher notas',
+  'tool.fillNotesNone': 'As notas já estão atualizadas.',
 };
