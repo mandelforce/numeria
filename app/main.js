@@ -32,6 +32,24 @@ route('play/:id/:level/:seed', PlayScreen);
 route('settings', SettingsScreen);
 route('stats', StatsScreen);
 
+// iPhone Safari can ignore touch-action for double-tap zoom, so block it in script too.
+// Only a second tap on the same spot within 350 ms is blocked: that is what zooms. Fast taps on
+// different keys, and pinch zoom, are unaffected. Game boards act on pointerdown, so they still
+// see both taps.
+let lastTap = { t: 0, x: 0, y: 0 };
+document.addEventListener(
+  'touchend',
+  (e) => {
+    const touch = e.changedTouches && e.changedTouches[0];
+    if (!touch || e.touches.length) return;
+    const now = Date.now();
+    const near = Math.abs(touch.clientX - lastTap.x) < 40 && Math.abs(touch.clientY - lastTap.y) < 40;
+    if (now - lastTap.t < 350 && near && e.cancelable) e.preventDefault();
+    lastTap = { t: now, x: touch.clientX, y: touch.clientY };
+  },
+  { passive: false },
+);
+
 startRouter(document.getElementById('app'));
 requestPersistence();
 
