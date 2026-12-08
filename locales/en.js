@@ -174,7 +174,7 @@ export default {
   'ach.perfectTen': 'Sharp mind',
   'ach.perfectTen.desc': 'Ten flawless solves',
   'ach.allGames': 'Well rounded',
-  'ach.allGames.desc': 'Solve a puzzle in all five games',
+  'ach.allGames.desc': 'Solve a puzzle in every game',
   'ach.expert': 'Expert',
   'ach.expert.desc': 'Solve an Expert puzzle',
   'ach.streak7': 'One week',

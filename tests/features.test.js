@@ -119,7 +119,7 @@ test('achievements derive from progress and streak', () => {
   assert.ok(none.every((a) => !a.done));
   const progress = { sudoku: { easy: { won: 12, perfect: 10 }, expert: { won: 1 } }, kakuro: { easy: { won: 1 } } };
   const done = Object.fromEntries(getAchievements(computeTotals(progress, { best: 7 }, ['sudoku', 'kakuro'])).map((a) => [a.id, a.done]));
-  assert.deepEqual(done, { first: true, ten: true, fifty: false, perfect: true, perfectTen: true, allGames: false, expert: true, streak7: true });
+  assert.deepEqual(done, { first: true, ten: true, fifty: false, perfect: true, perfectTen: true, allGames: true, expert: true, streak7: true });
 });
 
 import { candidateMask } from '../games/sudoku/explain.js';
