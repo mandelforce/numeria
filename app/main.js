@@ -1,0 +1,62 @@
+import { getSettings, onSettingsChange } from '../core/settings.js';
+import { applyTheme } from '../core/theme.js';
+import { setLanguage, t } from '../core/i18n.js';
+import { setHapticsEnabled } from '../core/haptics.js';
+import { requestPersistence } from '../core/storage.js';
+import { route, startRouter, refresh } from './router.js';
+import { toast } from '../components/ui.js';
+import '../games/index.js';
+
+import { HomeScreen } from '../screens/home.js';
+import { LevelsScreen } from '../screens/levels.js';
+import { PlayScreen } from '../screens/play.js';
+import { SettingsScreen } from '../screens/settings.js';
+import { StatsScreen } from '../screens/stats.js';
+
+function applyAll(settings) {
+  setLanguage(settings.language);
+  applyTheme(settings);
+  setHapticsEnabled(settings.haptics);
+}
+
+applyAll(getSettings());
+onSettingsChange((settings, patch) => {
+  applyAll(settings);
+  if ('language' in patch) refresh();
+});
+
+route('', HomeScreen);
+route('game/:id', LevelsScreen);
+route('play/:id/:level', PlayScreen);
+route('settings', SettingsScreen);
+route('stats', StatsScreen);
+
+startRouter(document.getElementById('app'));
+requestPersistence();
+
+// Offline support. Service workers need HTTPS or localhost.
+// The single-file build (scripts/build-single-file.mjs) sets NUMERIA_EMBEDDED and has no sw.js.
+const canUseServiceWorker =
+  !window.NUMERIA_EMBEDDED &&
+  'serviceWorker' in navigator &&
+  (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+if (canUseServiceWorker) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js');
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            toast(t('toast.updateReady'), {
+              action: { label: t('common.reload'), onClick: () => location.reload() },
+            });
+          }
+        });
+      });
+    } catch (err) {
+      console.warn('Service worker registration failed', err);
+    }
+  });
+}

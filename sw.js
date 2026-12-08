@@ -1,0 +1,120 @@
+// Numeria service worker: precaches the app shell so it runs fully offline.
+// When you change any file, bump CACHE_VERSION (and APP_VERSION in core/version.js).
+// Every file the app loads must be listed in ASSETS.
+
+const CACHE_VERSION = 'numeria-v1.0.0';
+
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './styles/main.css',
+  './icons/icon.svg',
+  './icons/icon-180.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './app/main.js',
+  './app/router.js',
+  './core/registry.js',
+  './core/storage.js',
+  './core/settings.js',
+  './core/theme.js',
+  './core/haptics.js',
+  './core/timer.js',
+  './core/history.js',
+  './core/i18n.js',
+  './core/progress.js',
+  './core/session.js',
+  './core/version.js',
+  './locales/en.js',
+  './locales/pt-BR.js',
+  './components/icons.js',
+  './components/ui.js',
+  './components/keypad.js',
+  './screens/home.js',
+  './screens/levels.js',
+  './screens/play.js',
+  './screens/victory.js',
+  './screens/settings.js',
+  './screens/stats.js',
+  './utils/dom.js',
+  './utils/random.js',
+  './utils/sums.js',
+  './games/index.js',
+  './games/sudoku/index.js',
+  './games/sudoku/solver.js',
+  './games/sudoku/generator.js',
+  './games/sudoku/screen.js',
+  './games/kakuro/index.js',
+  './games/kakuro/solver.js',
+  './games/kakuro/generator.js',
+  './games/kakuro/screen.js',
+  './games/nonogram/index.js',
+  './games/nonogram/solver.js',
+  './games/nonogram/generator.js',
+  './games/nonogram/screen.js',
+  './games/killer/index.js',
+  './games/killer/solver.js',
+  './games/killer/generator.js',
+  './games/skyscrapers/index.js',
+  './games/skyscrapers/solver.js',
+  './games/skyscrapers/generator.js',
+  './games/skyscrapers/screen.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE_VERSION)
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Page loads: network first (fresh when online), cached shell when offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put('./index.html', copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html', { ignoreSearch: true })),
+    );
+    return;
+  }
+
+  // Everything else: cache first, then network (and cache what we fetch).
+  event.respondWith(
+    caches.match(request, { ignoreSearch: true }).then(
+      (cached) =>
+        cached ||
+        fetch(request).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put(request, copy));
+          }
+          return res;
+        }),
+    ),
+  );
+});

@@ -1,0 +1,14 @@
+// The only place games are listed. To add a game, import its module and register it.
+// Order here is the order on the home screen.
+import { registerGame } from '../core/registry.js';
+import sudoku from './sudoku/index.js';
+import kakuro from './kakuro/index.js';
+import nonogram from './nonogram/index.js';
+import killer from './killer/index.js';
+import skyscrapers from './skyscrapers/index.js';
+
+registerGame(sudoku);
+registerGame(kakuro);
+registerGame(nonogram);
+registerGame(killer);
+registerGame(skyscrapers);

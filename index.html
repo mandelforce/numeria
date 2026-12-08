@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Numeria</title>
+  <meta name="description" content="Sudoku, Kakuro, Nonogram, Killer Sudoku and Skyscrapers. Offline, one-handed, no ads.">
+  <meta name="theme-color" content="#F5F7FB">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- iPhone Home Screen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Numeria">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="stylesheet" href="styles/main.css">
+
+  <!-- Apply the saved theme before first paint to avoid a light/dark flash. -->
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('numeria:settings') || '{}');
+        var dark = s.theme === 'dark' || ((!s.theme || s.theme === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        root.dataset.contrast = s.highContrast ? 'high' : 'normal';
+        if (s.fontScale) root.style.setProperty('--font-scale', String(s.fontScale));
+      } catch (e) {}
+    })();
+  </script>
+  <script type="module" src="app/main.js"></script>
+</head>
+<body>
+  <div id="app" class="app"></div>
+  <noscript>Numeria needs JavaScript to run.</noscript>
+</body>
+</html>

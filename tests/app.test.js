@@ -1,0 +1,42 @@
+// Checks that hold for every registered game and for the offline cache.
+// Run with: npm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import '../games/index.js';
+import { listGames } from '../core/registry.js';
+
+const LEVELS = ['easy', 'medium', 'hard', 'expert'];
+
+test('every game follows the module contract', () => {
+  const games = listGames();
+  assert.equal(games.length, 5);
+  for (const g of games) {
+    for (const key of ['id', 'name', 'icon', 'generatePuzzle', 'solve', 'GameScreen']) assert.ok(g[key], `${g.id} lacks ${key}`);
+    for (const lang of ['en', 'pt-BR']) {
+      for (const key of ['name', 'desc', 'rules']) assert.ok(g.strings?.[lang]?.[`${g.id}.${key}`], `${g.id} lacks ${lang} ${key}`);
+    }
+  }
+});
+
+test('every game: solve(puzzle) returns the stored solution, puzzle is JSON-safe', () => {
+  for (const g of listGames()) {
+    for (const level of LEVELS) {
+      const p = g.generatePuzzle(level, 2024);
+      const copy = JSON.parse(JSON.stringify(p));
+      assert.deepEqual(copy, p, `${g.id} ${level} puzzle does not survive JSON`);
+      assert.deepEqual(g.solve(copy), p.solution, `${g.id} ${level}`);
+    }
+  }
+});
+
+test('service worker precaches every app file', () => {
+  const sw = readFileSync('sw.js', 'utf8');
+  const listed = new Set([...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]));
+  const walk = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+  const files = ['app', 'core', 'components', 'screens', 'games', 'utils', 'locales', 'styles', 'icons'].flatMap(walk);
+  const missing = files.filter((f) => !listed.has(f.replace(/\\/g, '/')));
+  assert.deepEqual(missing, []);
+});
