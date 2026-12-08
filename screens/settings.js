@@ -3,9 +3,10 @@ import { t, LANGUAGES } from '../core/i18n.js';
 import { getSettings, updateSettings } from '../core/settings.js';
 import { resetProgress } from '../core/progress.js';
 import { Store } from '../core/storage.js';
+import { backupToText, restoreBackup } from '../core/backup.js';
 import { APP_VERSION } from '../core/version.js';
 import { navigate } from '../app/router.js';
-import { topBar, segmented, toggleRow, confirmDialog, toast } from '../components/ui.js';
+import { topBar, segmented, toggleRow, confirmDialog, showSheet, toast } from '../components/ui.js';
 
 export function SettingsScreen(root) {
   const s = getSettings();
@@ -87,6 +88,12 @@ export function SettingsScreen(root) {
         onChange: (showTimer) => updateSettings({ showTimer }),
       }),
       toggleRow({
+        label: t('settings.leftHanded'),
+        description: t('settings.leftHandedDesc'),
+        value: s.leftHanded,
+        onChange: (leftHanded) => updateSettings({ leftHanded }),
+      }),
+      toggleRow({
         label: t('settings.haptics'),
         description: t('settings.hapticsDesc'),
         value: s.haptics,
@@ -125,6 +132,72 @@ export function SettingsScreen(root) {
           t('settings.reset'),
         ),
       ),
+    ),
+  );
+
+  const actionRow = (...buttons) => h('div', { class: 'setting' }, h('div', { class: 'btn-pair' }, buttons));
+  const fileInput = h('input', {
+    type: 'file',
+    accept: 'application/json,.json,.txt',
+    hidden: true,
+    onChange: async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (file) importText(await file.text());
+    },
+  });
+
+  async function importText(text) {
+    try {
+      const ok = await confirmDialog({
+        title: t('backup.import'),
+        body: t('backup.importConfirm'),
+        confirmLabel: t('backup.importDo'),
+        danger: true,
+      });
+      if (!ok) return;
+      restoreBackup(text);
+      toast(t('backup.imported'));
+      setTimeout(() => location.reload(), 600);
+    } catch {
+      toast(t('backup.invalid'));
+    }
+  }
+
+  function exportBackup() {
+    const text = backupToText();
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: `numeria-backup-${new Date().toISOString().slice(0, 10)}.json` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    navigator.clipboard?.writeText(text).then(() => toast(t('backup.copied')), () => {});
+  }
+
+  function pasteBackup() {
+    const area = h('textarea', { class: 'text-input', rows: '5', 'aria-label': t('backup.pasteLabel'), spellcheck: 'false' });
+    showSheet({
+      title: t('backup.paste'),
+      body: h('div', {}, h('p', {}, t('backup.pasteBody')), area),
+      actions: [
+        { label: t('backup.import'), variant: 'primary', onClick: () => { setTimeout(() => importText(area.value), 0); } },
+        { label: t('common.cancel'), variant: 'secondary' },
+      ],
+    });
+  }
+
+  screen.append(
+    section(
+      t('backup.title'),
+      h('div', { class: 'setting' }, h('p', { class: 'setting-desc' }, t('backup.desc'))),
+      actionRow(
+        h('button', { type: 'button', class: 'btn btn-secondary', onClick: exportBackup }, t('backup.export')),
+        h('button', { type: 'button', class: 'btn btn-secondary', onClick: () => fileInput.click() }, t('backup.import')),
+      ),
+      actionRow(h('button', { type: 'button', class: 'btn btn-ghost', onClick: pasteBackup }, t('backup.paste'))),
+      fileInput,
     ),
   );
 

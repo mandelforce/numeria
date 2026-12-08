@@ -1,12 +1,63 @@
 import { h, icon } from '../utils/dom.js';
 import { t } from '../core/i18n.js';
-import { listGames, gameName } from '../core/registry.js';
+import { listGames, getGame, gameName } from '../core/registry.js';
 import { LEVELS, getLevelStats, isUnlocked } from '../core/progress.js';
-import { loadSession } from '../core/session.js';
+import { loadSession, clearSession } from '../core/session.js';
+import { DAILY_LEVEL, dateKey, dailyGameId, getStreak, parseShare } from '../core/daily.js';
 import { navigate } from '../app/router.js';
-import { iconButton } from '../components/ui.js';
+import { iconButton, confirmDialog, showSheet, toast } from '../components/ui.js';
 import { ICONS } from '../components/icons.js';
 import { haptic } from '../core/haptics.js';
+
+// Start (or resume) a puzzle with a fixed seed. Asks before discarding an unfinished game.
+async function openFixed(id, level, param, daily = null) {
+  const existing = loadSession(id);
+  if (existing) {
+    const same = daily && existing.daily === daily;
+    if (same) return navigate(`play/${id}/resume`);
+    const ok = await confirmDialog({
+      title: t('levels.replaceTitle'),
+      body: t('levels.replaceBody', { level: t(`level.${existing.level}`) }),
+      confirmLabel: t('common.discard'),
+      danger: true,
+    });
+    if (!ok) return;
+    clearSession(id);
+  }
+  navigate(`play/${id}/${level}/${param}`);
+}
+
+function enterCode() {
+  const input = h('input', {
+    type: 'text',
+    class: 'text-input',
+    'aria-label': t('home.codeLabel'),
+    placeholder: 'sudoku-medium-1x2y3z',
+    autocapitalize: 'none',
+    autocomplete: 'off',
+    spellcheck: 'false',
+  });
+  showSheet({
+    title: t('home.codeTitle'),
+    body: h('div', {}, h('p', {}, t('home.codeBody')), input),
+    actions: [
+      {
+        label: t('home.codePlay'),
+        variant: 'primary',
+        svg: ICONS.play,
+        onClick: () => {
+          const found = parseShare(input.value);
+          if (!found) {
+            toast(t('home.codeInvalid'));
+            return false;
+          }
+          setTimeout(() => openFixed(found.id, found.level, found.param, found.param.startsWith('d-') ? found.param.slice(2) : null), 0);
+        },
+      },
+      { label: t('common.cancel'), variant: 'secondary' },
+    ],
+  });
+}
 
 export function HomeScreen(root) {
   const screen = h('main', { class: 'screen home' });
@@ -19,6 +70,34 @@ export function HomeScreen(root) {
       iconButton({ svg: ICONS.settings, label: t('nav.settings'), onClick: () => navigate('settings') })),
     h('h1', { class: 'wordmark' }, t('app.name')),
     h('p', { class: 'tagline' }, t('home.tagline')),
+  );
+
+  // Daily puzzle: same puzzle for everyone on a given date.
+  const today = dateKey();
+  const dailyId = dailyGameId(today);
+  const dailyGame = getGame(dailyId);
+  const streak = getStreak(today);
+  const daily = h(
+    'button',
+    {
+      type: 'button',
+      class: `daily-card ${streak.doneToday ? 'is-done' : ''}`,
+      onClick: () => {
+        haptic('tap');
+        if (streak.doneToday) return toast(t('daily.done'));
+        openFixed(dailyId, DAILY_LEVEL, `d-${today}`, today);
+      },
+    },
+    icon(streak.doneToday ? ICONS.check : ICONS.calendar, 'icon daily-icon'),
+    h('span', { class: 'daily-text' },
+      h('span', { class: 'daily-title' }, t('daily.title')),
+      h('span', { class: 'daily-sub' },
+        streak.doneToday
+          ? t('daily.done')
+          : t('daily.today', { game: gameName(dailyGame), level: t(`level.${DAILY_LEVEL}`) }))),
+    h('span', { class: 'daily-streak', 'aria-label': t('daily.streak', { n: streak.current }) },
+      h('span', { class: 'mono-nums' }, String(streak.current)),
+      h('span', { class: 'daily-streak-label' }, t('daily.streakShort'))),
   );
 
   const list = h('ul', { class: 'game-list', role: 'list' });
@@ -76,6 +155,9 @@ export function HomeScreen(root) {
     list.append(row);
   }
 
-  screen.append(header, list);
+  const codeBtn = h('button', { type: 'button', class: 'btn btn-secondary btn-block code-btn', onClick: enterCode },
+    icon(ICONS.share), h('span', {}, t('home.enterCode')));
+
+  screen.append(header, daily, list, codeBtn);
   root.append(screen);
 }

@@ -27,6 +27,8 @@ const ASSETS = [
   './core/progress.js',
   './core/session.js',
   './core/version.js',
+  './core/daily.js',
+  './core/backup.js',
   './locales/en.js',
   './locales/pt-BR.js',
   './components/icons.js',

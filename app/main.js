@@ -28,6 +28,7 @@ onSettingsChange((settings, patch) => {
 route('', HomeScreen);
 route('game/:id', LevelsScreen);
 route('play/:id/:level', PlayScreen);
+route('play/:id/:level/:seed', PlayScreen);
 route('settings', SettingsScreen);
 route('stats', StatsScreen);
 
