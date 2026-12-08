@@ -1,7 +1,7 @@
 import { explainPlacement } from './explain.js';
 import { h } from '../../utils/dom.js';
 import { createKeypad } from '../../components/keypad.js';
-import { toolButton } from '../../components/ui.js';
+import { toolButton, confirmDialog } from '../../components/ui.js';
 import { ICONS } from '../../components/icons.js';
 import { PEERS, rowOf, colOf } from './solver.js';
 
@@ -116,7 +116,7 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
     const editable = (cell) => !cell.fixed && !cell.locked;
 
     // Pencil in every digit that no peer already uses, in one undoable move.
-    function fillNotes() {
+    function fillNotePatches() {
       const patches = [];
       state.cells.forEach((cell, i) => {
         if (cell.v || !editable(cell)) return;
@@ -125,17 +125,21 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
         for (const p of peers[i]) if (state.cells[p].v) mask &= ~(1 << state.cells[p].v);
         if (mask !== cell.n) patches.push({ i, before: cell, after: { ...cell, n: mask } });
       });
-      if (!patches.length) return api.toast(api.t('tool.fillNotesNone'));
-      api.commit(patches);
+      return patches;
     }
 
-    function clearNotePatches(i, bit) {
-      const out = [];
-      for (const p of peers[i]) {
-        const pc = state.cells[p];
-        if (!pc.v && pc.n & bit) out.push({ i: p, before: pc, after: { ...pc, n: pc.n & ~bit } });
-      }
-      return out;
+    // Asks first, because an accidental tap is easy to make and hard to untangle after more moves.
+    async function fillNotes() {
+      const preview = fillNotePatches();
+      if (!preview.length) return api.toast(api.t('tool.fillNotesNone'));
+      const replacing = preview.some((p) => p.before.n);
+      const ok = await confirmDialog({
+        title: api.t('tool.fillNotesTitle'),
+        body: api.t(replacing ? 'tool.fillNotesReplace' : 'tool.fillNotesBody'),
+        confirmLabel: api.t('tool.fillNotes'),
+      });
+      if (!ok) return;
+      api.commit(fillNotePatches());
     }
 
     function input(d) {

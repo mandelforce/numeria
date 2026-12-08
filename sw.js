@@ -2,7 +2,7 @@
 // When you change any file, bump CACHE_VERSION (and APP_VERSION in core/version.js).
 // Every file the app loads must be listed in ASSETS.
 
-const CACHE_VERSION = 'numeria-v1.5.1';
+const CACHE_VERSION = 'numeria-v1.5.2';
 
 const ASSETS = [
   './',

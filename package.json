@@ -1,6 +1,6 @@
 {
   "name": "numeria",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "type": "module",
   "description": "Numeria: offline logic puzzle collection (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki).",

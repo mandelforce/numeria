@@ -201,4 +201,7 @@ export default {
   'hint.ng.overlap': 'Nesta {unit}, a pista {clue} precisa se sobrepor aqui de qualquer jeito que deslize, então esta célula é preenchida.',
   'hint.ng.line': 'Com o que você já sabe nesta {unit}, a pista {clue} só cabe de um jeito, então esta célula é preenchida.',
   'hint.ng.other': 'Linha {r}, coluna {c} é preenchida. Isso exige as pistas da linha e da coluna juntas.',
+  'tool.fillNotesTitle': 'Preencher todas as notas?',
+  'tool.fillNotesBody': 'Adiciona todos os números possíveis como notas em todas as células vazias. Você pode desfazer.',
+  'tool.fillNotesReplace': 'Substitui as notas que você escreveu em todas as células vazias por todos os números possíveis. Você pode desfazer.',
 };
