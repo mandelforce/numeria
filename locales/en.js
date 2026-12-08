@@ -201,4 +201,7 @@ export default {
   'hint.ng.overlap': 'In this {unit}, the clue {clue} has to overlap here however it slides, so this cell is filled.',
   'hint.ng.line': 'Given what you know in this {unit}, the clue {clue} fits only one way, so this cell is filled.',
   'hint.ng.other': 'Row {r}, column {c} is filled. It needs the row and column clues together.',
+  'tool.fillNotesTitle': 'Fill all notes?',
+  'tool.fillNotesBody': 'Adds every possible number as a note in all empty cells. You can undo it.',
+  'tool.fillNotesReplace': 'Replaces the notes you have written in all empty cells with every possible number. You can undo it.',
 };
