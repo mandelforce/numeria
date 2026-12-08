@@ -32,6 +32,7 @@ import { Timer } from '../core/timer.js';
 import { History } from '../core/history.js';
 import { haptic } from '../core/haptics.js';
 import { randomSeed } from '../utils/random.js';
+import { dateKey, getStreak, recordDailyWin, parseSeedParam, seedParam, shareCode } from '../core/daily.js';
 import { navigate, replaceQuiet } from '../app/router.js';
 import { topBar, iconButton, toolButton, showSheet, confirmDialog, toast } from '../components/ui.js';
 import { ICONS } from '../components/icons.js';
@@ -39,7 +40,7 @@ import { showVictory } from './victory.js';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function PlayScreen(root, { id, level }) {
+export function PlayScreen(root, { id, level, seed: seedText }) {
   const game = getGame(id);
   if (!game) {
     navigate('', { replace: true });
@@ -60,7 +61,9 @@ export function PlayScreen(root, { id, level }) {
     }
     teardown = mount(saved);
   } else {
-    if (!LEVELS.includes(level) || !isUnlocked(id, level)) {
+    // A shared or daily puzzle (seed in the URL) can be played at any level.
+    const fixed = seedText ? parseSeedParam(seedText, id) : null;
+    if (!LEVELS.includes(level) || (!fixed && !isUnlocked(id, level))) {
       navigate(`game/${id}`, { replace: true });
       return;
     }
@@ -74,8 +77,9 @@ export function PlayScreen(root, { id, level }) {
       setTimeout(() => {
         if (destroyed) return;
         try {
-          const puzzle = game.generatePuzzle(level, randomSeed());
+          const puzzle = game.generatePuzzle(level, fixed ? fixed.seed : randomSeed());
           const session = newSession(id, level, puzzle);
+          if (fixed) session.daily = fixed.daily;
           recordStart(id, level);
           saveSession(session);
           replaceQuiet(`play/${id}/resume`);
@@ -280,6 +284,7 @@ export function PlayScreen(root, { id, level }) {
       const ms = Math.round(timer.get());
       clearSession(id);
       const result = recordWin(id, session.level, { ms, mistakes: session.mistakes, hints: session.hintsUsed });
+      const streak = session.daily && session.daily === dateKey() ? recordDailyWin(session.daily).current : 0;
       haptic('success');
       updateStatus();
       boardWrap.classList.add('solved');
@@ -293,6 +298,7 @@ export function PlayScreen(root, { id, level }) {
             autoCheck: settings().autoCheck,
             isBest: result.isBest,
             unlocked: result.unlocked,
+            streak,
             onNext: () => navigate(`play/${id}/${session.level}`),
             onLevels: () => navigate(`game/${id}`),
             onHome: () => navigate(''),
@@ -348,6 +354,7 @@ export function PlayScreen(root, { id, level }) {
               restart();
             },
           },
+          { label: t('play.share'), svg: ICONS.share, onClick: share },
           {
             label: t('play.newPuzzle'),
             svg: ICONS.plus,
@@ -371,6 +378,25 @@ export function PlayScreen(root, { id, level }) {
           if (!finished) setPaused(false);
         },
       });
+    }
+
+    async function share() {
+      const param = seedParam({ seed: session.puzzle.seed, daily: session.daily });
+      const base = location.href.split('#')[0];
+      const url = `${base}#/play/${id}/${session.level}/${param}`;
+      const code = shareCode(id, session.level, param);
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: gameName(game), text: t('play.shareText', { code }), url });
+          return false;
+        }
+        await navigator.clipboard.writeText(url);
+        toast(t('play.shareCopied'));
+      } catch (err) {
+        if (err && err.name === 'AbortError') return false;
+        toast(t('play.shareCode', { code }), { duration: 8000 });
+      }
+      return false;
     }
 
     function restart() {

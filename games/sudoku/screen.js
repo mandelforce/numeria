@@ -1,3 +1,4 @@
+import { explainPlacement } from './explain.js';
 import { h } from '../../utils/dom.js';
 import { createKeypad } from '../../components/keypad.js';
 import { toolButton } from '../../components/ui.js';
@@ -89,8 +90,9 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
     boardEl.append(board);
 
     // ---------- tools & keypad ----------
+    const fillBtn = toolButton({ svg: ICONS.fill, label: api.t('tool.fillNotes'), onClick: fillNotes });
     const notesBtn = toolButton({ svg: ICONS.pencil, label: api.t('tool.notes'), onClick: toggleNotes, toggle: true });
-    toolsEl.append(notesBtn);
+    toolsEl.append(notesBtn, fillBtn);
 
     const cageInfo = cages ? h('div', { class: 'kk-runbar', 'aria-live': 'polite' }, h('span', { class: 'kk-run' })) : null;
     const keypad = createKeypad({ onDigit: input, onErase: erase });
@@ -112,6 +114,20 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
     }
 
     const editable = (cell) => !cell.fixed && !cell.locked;
+
+    // Pencil in every digit that no peer already uses, in one undoable move.
+    function fillNotes() {
+      const patches = [];
+      state.cells.forEach((cell, i) => {
+        if (cell.v || !editable(cell)) return;
+        let mask = 0;
+        for (let d = 1; d <= 9; d++) mask |= 1 << d;
+        for (const p of peers[i]) if (state.cells[p].v) mask &= ~(1 << state.cells[p].v);
+        if (mask !== cell.n) patches.push({ i, before: cell, after: { ...cell, n: mask } });
+      });
+      if (!patches.length) return api.toast(api.t('tool.fillNotesNone'));
+      api.commit(patches);
+    }
 
     function clearNotePatches(i, bit) {
       const out = [];
@@ -168,11 +184,21 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
         for (let i = 0; i < 81; i++) if (wrongOrEmpty(i)) options.push(i);
         if (!options.length) return null;
         // Prefer wrong entries, then the cell with the most filled peers.
-        options.sort((a, b) => (state.cells[b].v ? 1 : 0) - (state.cells[a].v ? 1 : 0) || filledPeers(b) - filledPeers(a));
+        // Among empty cells, prefer ones a named technique (single) can explain.
+        const values = state.cells.map((x) => x.v);
+        const easy = (i) => (state.cells[i].v || explainPlacement(values, i, solution[i]).kind === 'other' ? 0 : 1);
+        options.sort((a, b) => (state.cells[b].v ? 1 : 0) - (state.cells[a].v ? 1 : 0) || easy(b) - easy(a) || filledPeers(b) - filledPeers(a));
         target = options[0];
       }
       const d = solution[target];
       const before = state.cells[target];
+      const rc = { r: Math.floor(target / 9) + 1, c: (target % 9) + 1, d };
+      if (before.v) api.toast(api.t('hint.wrong', rc), { duration: 5000 });
+      else {
+        const why = explainPlacement(state.cells.map((x) => x.v), target, d);
+        const key = why.kind === 'hidden' ? `hint.hidden.${why.unit}` : `hint.${why.kind}`;
+        api.toast(api.t(key, rc), { duration: 5000 });
+      }
       const patches = [{ i: target, before, after: { v: d, n: 0, locked: true } }];
       if (api.settings().autoClearNotes) patches.push(...clearNotePatches(target, 1 << d));
       sel = target;

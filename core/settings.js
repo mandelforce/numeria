@@ -11,6 +11,8 @@ export const DEFAULT_SETTINGS = {
   autoClearNotes: true,   // placing a number removes it from peer notes
   showTimer: true,
   haptics: true,
+  colorBlind: false,      // orange errors plus an underline instead of red only
+  leftHanded: false,      // mirror the play toolbar
   unlockAll: false,
 };
 

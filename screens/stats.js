@@ -4,6 +4,7 @@ import { listGames, gameName } from '../core/registry.js';
 import { LEVELS, getGameStats } from '../core/progress.js';
 import { navigate } from '../app/router.js';
 import { topBar } from '../components/ui.js';
+import { getAchievements } from '../core/achievements.js';
 
 export function StatsScreen(root) {
   const screen = h('main', { class: 'screen stats' });
@@ -31,6 +32,19 @@ export function StatsScreen(root) {
       big(formatTime(totalMs), t('stats.timeSolving')),
       big(String(totalPerfect), t('stats.perfect'))),
   );
+
+  const list = h('ul', { class: 'ach-list', role: 'list' });
+  for (const a of getAchievements()) {
+    list.append(
+      h('li', { class: `ach ${a.done ? 'done' : ''}` },
+        h('span', { class: 'ach-mark', 'aria-hidden': 'true' }, a.done ? '✓' : ''),
+        h('span', { class: 'ach-text' },
+          h('span', { class: 'ach-name' }, t(`ach.${a.id}`)),
+          h('span', { class: 'ach-desc' }, t(`ach.${a.id}.desc`))),
+        h('span', { class: 'ach-count mono-nums' }, `${a.value}/${a.goal}`)),
+    );
+  }
+  screen.append(h('h2', { class: 'section-title' }, t('ach.title')), list);
 
   if (totalWon === 0) screen.append(h('p', { class: 'empty-note' }, t('stats.empty')));
 
