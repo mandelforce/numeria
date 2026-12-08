@@ -49,7 +49,7 @@ html[data-theme="dark"] {
   --ink-2: #9EAACA;
   --line: #34416A;
   --line-strong: #C9D2EA;
-  --pen: #8FB4FF;
+  --pen: #9DBDFF;
   --highlight: #F5C518;
   --highlight-soft: rgba(245, 197, 24, 0.24);
   --on-highlight: #14203F;
@@ -1163,7 +1163,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .ach-name { font-weight: 700; }
 .ach-desc { font-size: 0.875rem; color: var(--ink-2); }
 .ach-count { font-size: 0.875rem; font-weight: 700; }
-[data-cb="on"] { --error: #B45300; --error-soft: #FFE6CC; }
+[data-cb="on"] { --error: #A64B00; --error-soft: #FFE6CC; }
 [data-cb="on"][data-theme="dark"] { --error: #FFA94D; --error-soft: rgba(255, 169, 77, 0.2); }
 [data-cb="on"] .sd-cell.err, [data-cb="on"] .kk-cell.err, [data-cb="on"] .sk-cell.err { text-decoration: underline wavy; text-underline-offset: 3px; }
 

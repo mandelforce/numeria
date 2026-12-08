@@ -164,6 +164,20 @@ export function PlayScreen(root, { id, level, seed: seedText }) {
       boardWrap.style.setProperty('--board-w', `${Math.floor(r.width)}px`);
       boardWrap.style.setProperty('--board-h', `${Math.floor(r.height)}px`);
     };
+    // Assistive tech (VoiceOver double-tap, switch control) activates a cell with a plain click that has no
+    // pointer events before it. A real tap or mouse click has detail >= 1 and already ran the board's
+    // pointer handlers, so only detail 0 is replayed as a quick press and release.
+    boardWrap.addEventListener('click', (e) => {
+      if (e.detail !== 0 || !e.target.closest || !e.target.closest('[role="gridcell"]')) return;
+      // Some boards find the cell from screen coordinates, so use the cell's centre when the click has none.
+      const rect = e.target.getBoundingClientRect();
+      const x = e.clientX || rect.left + rect.width / 2;
+      const y = e.clientY || rect.top + rect.height / 2;
+      const init = { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: y };
+      e.target.dispatchEvent(new PointerEvent('pointerdown', init));
+      e.target.dispatchEvent(new PointerEvent('pointerup', init));
+    });
+
     const ro = new ResizeObserver(resize);
     ro.observe(boardWrap);
     resize();

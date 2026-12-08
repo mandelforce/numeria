@@ -4,6 +4,7 @@ import { toolButton } from '../../components/ui.js';
 import { ICONS } from '../../components/icons.js';
 import { logicSolveFutoshiki } from './solver.js';
 import { POP } from '../../utils/sums.js';
+import { explainFutoshiki } from './explain.js';
 
 // Cell state: { v: 0..n, n: notes bitmask, fixed?: given, locked?: from hint }
 // Each inequality [a, b] (cell a < cell b) is drawn as a sign in the gap between the two cells.
@@ -154,6 +155,14 @@ export function FutoshikiScreen({ puzzle, savedState, api, boardEl, toolsEl, con
     }
     const d = solution[target];
     const before = state.cells[target];
+    const rc = { r: rowOf(target) + 1, c: colOf(target) + 1, d };
+    if (before.v) api.toast(api.t('hint.wrongCell', rc), { duration: 5000 });
+    else {
+      const known = state.cells.map((c, i) => (c.v === solution[i] ? c.v : 0));
+      const why = explainFutoshiki(known, n, lt, target, d);
+      const key = why.kind === 'hidden' ? `hint.hidden.${why.unit}` : why.kind === 'naked' ? 'hint.naked2' : `hint.ft.${why.kind}`;
+      api.toast(api.t(key, rc), { duration: 5000 });
+    }
     const patches = [{ i: target, before, after: { v: d, n: 0, locked: true } }];
     if (api.settings().autoClearNotes) patches.push(...clearNotePatches(target, 1 << d));
     sel = target;

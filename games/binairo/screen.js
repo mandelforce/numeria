@@ -1,5 +1,6 @@
 import { h } from '../../utils/dom.js';
 import { propagate } from './solver.js';
+import { explainBinairo } from './explain.js';
 
 // Cell state: { v: 0 empty | 1 dark | 2 light, fixed?: given, locked?: from hint }
 // Tap a cell to cycle empty -> dark -> light -> empty.
@@ -91,8 +92,18 @@ export function BinairoScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
       target = pool.includes(sel) ? sel : pool[0];
     }
     const before = state.cells[target];
+    const d = solution[target];
+    const color = (v) => api.t(v === 1 ? 'binairo.dark' : 'binairo.light');
+    const rc = { r: rowOf(target) + 1, c: colOf(target) + 1, color: color(d), other: color(3 - d) };
+    if (before.v) api.toast(api.t('hint.wrongCell', rc), { duration: 5000 });
+    else {
+      const known = state.cells.map((c, i) => (c.v === solution[i] ? c.v : 0));
+      const why = explainBinairo(known, n, target, d);
+      const key = `hint.bn.${why.kind}`;
+      api.toast(api.t(key, { ...rc, unit: api.t(why.unit === 'col' ? 'hint.unit.col' : 'hint.unit.row') }), { duration: 5000 });
+    }
     sel = target;
-    return [{ i: target, before, after: { v: solution[target], locked: true } }];
+    return [{ i: target, before, after: { v: d, locked: true } }];
   }
 
   function isSolved() {

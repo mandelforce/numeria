@@ -3,6 +3,7 @@ import { createKeypad } from '../../components/keypad.js';
 import { toolButton } from '../../components/ui.js';
 import { ICONS } from '../../components/icons.js';
 import { deriveRuns, runCandidates, popcount } from './solver.js';
+import { explainKakuro } from './explain.js';
 
 // Cell state for white cells: { v: 0..9, n: notes bitmask, locked?: from hint }
 // Black cells are stored as { v: 0, n: 0, fixed: true } so the shell never edits them.
@@ -46,7 +47,7 @@ export function KakuroScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
       el = h('div', { class: 'kk-block kk-clue', role: 'gridcell', 'aria-label': parts.join(', ') }, aSpan, dSpan);
       clueEls.set(i, { a: aSpan, d: dSpan });
     } else {
-      el = h('div', { class: 'kk-block', role: 'gridcell', 'aria-hidden': 'true' });
+      el = h('div', { class: 'kk-block', role: 'presentation', 'aria-hidden': 'true' });
     }
     cellEls.push(el);
     board.append(el);
@@ -161,6 +162,13 @@ export function KakuroScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
     const d = solution[target];
     const bit = 1 << d;
     const before = state.cells[target];
+    const rc = { r: Math.floor(target / n), c: target % n, d };
+    if (before.v) api.toast(api.t('hint.wrongCell', rc), { duration: 5000 });
+    else {
+      const known = state.cells.map((c, i) => (c.v === solution[i] ? c.v : 0));
+      const why = explainKakuro(runs, cellRuns, known, target, d);
+      api.toast(api.t(`hint.kk.${why.kind}`, { ...rc, sum: why.sum }), { duration: 5000 });
+    }
     const patches = [{ i: target, before, after: { v: d, n: 0, locked: true } }];
     if (api.settings().autoClearNotes) {
       for (const j of runPeers(target)) {
