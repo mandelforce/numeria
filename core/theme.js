@@ -15,6 +15,7 @@ export function applyTheme(settings) {
   const root = document.documentElement;
   const theme = resolveTheme(settings.theme);
   root.dataset.theme = theme;
+  root.dataset.cb = settings.colorBlind ? 'on' : 'off';
   root.dataset.hand = settings.leftHanded ? 'left' : 'right';
   root.dataset.contrast = settings.highContrast ? 'high' : 'normal';
   root.style.setProperty('--font-scale', String(settings.fontScale || 1));

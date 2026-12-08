@@ -88,6 +88,12 @@ export function SettingsScreen(root) {
         onChange: (showTimer) => updateSettings({ showTimer }),
       }),
       toggleRow({
+        label: t('settings.colorBlind'),
+        description: t('settings.colorBlindDesc'),
+        value: s.colorBlind,
+        onChange: (colorBlind) => updateSettings({ colorBlind }),
+      }),
+      toggleRow({
         label: t('settings.leftHanded'),
         description: t('settings.leftHandedDesc'),
         value: s.leftHanded,

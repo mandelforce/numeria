@@ -2,7 +2,7 @@
 // When you change any file, bump CACHE_VERSION (and APP_VERSION in core/version.js).
 // Every file the app loads must be listed in ASSETS.
 
-const CACHE_VERSION = 'numeria-v1.1.0';
+const CACHE_VERSION = 'numeria-v1.2.0';
 
 const ASSETS = [
   './',
@@ -28,6 +28,7 @@ const ASSETS = [
   './core/session.js',
   './core/version.js',
   './core/daily.js',
+  './core/achievements.js',
   './core/backup.js',
   './locales/en.js',
   './locales/pt-BR.js',
@@ -48,6 +49,7 @@ const ASSETS = [
   './games/sudoku/solver.js',
   './games/sudoku/generator.js',
   './games/sudoku/screen.js',
+  './games/sudoku/explain.js',
   './games/kakuro/index.js',
   './games/kakuro/solver.js',
   './games/kakuro/generator.js',

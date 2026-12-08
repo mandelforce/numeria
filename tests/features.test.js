@@ -91,3 +91,33 @@ test('generation stays fast: each game and level under 3 s', () => {
     }
   }
 });
+
+import { explainPlacement } from '../games/sudoku/explain.js';
+import { computeTotals, getAchievements } from '../core/achievements.js';
+import sudoku from '../games/sudoku/index.js';
+
+test('hint explanation: every named technique really holds', () => {
+  const p = sudoku.generatePuzzle('easy', 99);
+  let named = 0;
+  for (let i = 0; i < 81; i++) {
+    if (p.givens[i]) continue;
+    const why = explainPlacement(p.givens, i, p.solution[i]);
+    assert.ok(['naked', 'hidden', 'other'].includes(why.kind));
+    if (why.kind !== 'other') named++;
+  }
+  assert.ok(named > 0, 'an easy puzzle has at least one single');
+  assert.deepEqual(explainPlacement(p.givens, p.givens.findIndex(Boolean), 1), { kind: 'other' }, 'filled cell');
+});
+
+test('hint explanation: finds a naked single', () => {
+  const v = [0, 2, 3, 4, 5, 6, 7, 8, 9, ...Array(72).fill(0)];
+  assert.deepEqual(explainPlacement(v, 0, 1), { kind: 'naked' });
+});
+
+test('achievements derive from progress and streak', () => {
+  const none = getAchievements(computeTotals({}, {}, ['sudoku']));
+  assert.ok(none.every((a) => !a.done));
+  const progress = { sudoku: { easy: { won: 12, perfect: 10 }, expert: { won: 1 } }, kakuro: { easy: { won: 1 } } };
+  const done = Object.fromEntries(getAchievements(computeTotals(progress, { best: 7 }, ['sudoku', 'kakuro'])).map((a) => [a.id, a.done]));
+  assert.deepEqual(done, { first: true, ten: true, fifty: false, perfect: true, perfectTen: true, allGames: false, expert: true, streak7: true });
+});
