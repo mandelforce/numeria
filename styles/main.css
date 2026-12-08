@@ -99,6 +99,8 @@ html {
   font-size: calc(100% * var(--font-scale));
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* No double-tap zoom anywhere. Pinch zoom still works. */
+  touch-action: manipulation;
   background: var(--paper);
 }
 
@@ -1138,6 +1140,8 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .daily-streak-label { margin-top: 3px; font-size: 0.6875rem; font-weight: 700; opacity: 0.8; }
 .code-btn { margin-top: 18px; }
 .text-input {
+  /* iPhone Safari zooms into any field under 16px and does not zoom back out. */
+  font-size: max(1rem, 16px);
   width: 100%;
   min-height: 48px;
   margin-top: 10px;
@@ -1146,7 +1150,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
   border-radius: var(--r-m);
   background: var(--surface-2);
   color: var(--ink);
-  font: inherit;
+  font-family: inherit;
 }
 .btn-pair { display: flex; gap: 8px; }
 .btn-pair .btn { flex: 1; }
