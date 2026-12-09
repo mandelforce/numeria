@@ -10,6 +10,7 @@ import { groupOf, move as moveTen, init as initTen, isOver as overTen } from '..
 import { combine, tileScore, score as scoreTriples, move as moveTriples, init as initTriples, isOver as overTriples } from '../games/triples/engine.js';
 import { runsThrough, move as moveTendo, init as initTendo, isOver as overTendo, actions as actionsTendo } from '../games/tendo/engine.js';
 import { isSatisfied, makeRound, move as moveCN, init as initCN, isOver as overCN, actions as actionsCN } from '../games/closenumbers/engine.js';
+import { canMatch, findPair, addsFor, move as moveNM, init as initNM, isOver as overNM, actions as actionsNM } from '../games/numbermatch/engine.js';
 import { findGroups, reachable, move as moveM4, init as initM4, isOver as overM4 } from '../games/match4/engine.js';
 
 const DIRS = ['up', 'down', 'left', 'right'];
@@ -17,8 +18,8 @@ const legal = (g, s) => (g.actions ? g.actions(s) : DIRS).map((a) => g.move(s, a
 
 test('registry: arcade games are listed apart from puzzle games', () => {
   assert.equal(listPuzzleGames().length, 23);
-  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers']);
-  assert.equal(listGames().length, 30);
+  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers', 'numbermatch']);
+  assert.equal(listGames().length, 31);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {
@@ -372,5 +373,80 @@ test('Tendo: no game lasts forever, because the drops grow as the game goes on',
       moves++;
     }
     assert.ok(overTendo(s), `${v}: still going after ${moves} moves`);
+  }
+});
+
+test('Number Match: equal numbers and numbers adding to 10 match; anything else does not', () => {
+  const w = 4;
+  const b = [1, 9, 5, 5, 3, 3, 2, 8, 0, 0, 0, 0];
+  assert.equal(canMatch(b, w, 0, 1), true, '1 + 9');
+  assert.equal(canMatch(b, w, 2, 3), true, '5 and 5');
+  assert.equal(canMatch(b, w, 4, 5), true, '3 and 3');
+  assert.equal(canMatch(b, w, 6, 7), true, '2 + 8');
+  assert.equal(canMatch(b, w, 0, 2), false, 'a 5 is in the way of nothing, but 1 and 5 do not match');
+  assert.equal(canMatch(b, w, 1, 1), false, 'a cell is not a pair with itself');
+  assert.equal(canMatch(b, w, 8, 9), false, 'empty cells');
+});
+
+test('Number Match: the path must be clear along a row (wrapping to the next row) or down a column', () => {
+  const w = 3;
+  // 4 . 6        row 0: 4 _ 6   -> 4 and 6 touch across the gap
+  // 7 2 5        row 1
+  // 9 . 1        row 2
+  const b = [4, 0, 6, 7, 2, 5, 9, 0, 1];
+  assert.equal(canMatch(b, w, 0, 2), true, 'across an empty cell in a row');
+  assert.equal(canMatch(b, w, 2, 3), false, '6 and 7 do not match, though they touch across the wrap');
+  assert.equal(canMatch([6, 0, 4, 7, 2, 5, 9, 0, 1], w, 2, 3), false);
+  assert.equal(canMatch([1, 2, 9, 7, 2, 5, 9, 0, 1], w, 2, 3), false, '9 and 7');
+  assert.equal(canMatch([1, 2, 3, 7, 2, 5, 9, 0, 1], w, 2, 3), true, '3 + 7 across the end of the row');
+  assert.equal(canMatch([5, 1, 1, 2, 2, 8, 5, 0, 1], w, 0, 6), false, 'down the column the 2 is in the way');
+  assert.equal(canMatch([5, 1, 1, 0, 2, 8, 5, 0, 1], w, 0, 6), true, 'a clear column');
+  assert.equal(canMatch([5, 1, 1, 0, 2, 8, 5, 0, 1], w, 0, 8), false, 'diagonals never count');
+});
+
+test('Number Match: taking a pair scores, a row that empties disappears, a cleared board starts the next stage', () => {
+  const w = 3;
+  const start = { w, board: [4, 6, 0, 3, 3, 1, 2, 0, 0], stage: 0, adds: 5, score: 0, moves: 0, seed: 11, cleared: 0, stages: 0, last: {} };
+  const a = moveNM(start, [0, 1]);
+  assert.equal(a.score, 10 + 40, 'a pair plus the emptied row');
+  assert.equal(a.board.length, 6, 'the empty row is gone');
+  assert.deepEqual(a.board, [3, 3, 1, 2, 0, 0]);
+  assert.equal(moveNM(start, [0, 3]), null, '4 and 3 do not match');
+  const last = { w, board: [5, 5, 0], stage: 0, adds: 2, score: 0, moves: 0, seed: 11, cleared: 0, stages: 0, last: {} };
+  const next = moveNM(last, [0, 1]);
+  assert.equal(next.stage, 1);
+  assert.equal(next.stages, 1);
+  assert.equal(next.adds, addsFor(1));
+  assert.equal(next.score, 10 + 40 + 100 + 25 * 2, 'pair, row, stage bonus and the adds left');
+  assert.ok(next.board.length >= w && findPair(next.board, w), 'the next board has a move');
+  assert.equal(next.last.newStage, true);
+});
+
+test('Number Match: Add numbers copies what is left to the end, then runs out', () => {
+  const w = 4;
+  const s = { w, board: [1, 0, 2, 0, 3, 0, 0, 0], stage: 0, adds: 1, score: 0, moves: 0, seed: 1, cleared: 0, stages: 0, last: {} };
+  const a = moveNM(s, 'add');
+  assert.deepEqual(a.board.filter(Boolean), [1, 2, 3, 1, 2, 3]);
+  assert.equal(a.board.length % w, 0);
+  assert.equal(a.adds, 0);
+  assert.equal(a.score, 0, 'adding costs nothing and scores nothing');
+  assert.equal(moveNM(a, 'add'), null, 'no adds left');
+  assert.equal(moveNM(s, 'nonsense'), null);
+  assert.ok(addsFor(0) >= addsFor(20) && addsFor(20) >= 3, 'adds shrink to a floor of 3');
+});
+
+test('Number Match: the game ends only with no pair left and no adds; hints always find a real pair', () => {
+  const w = 3;
+  // 1 3 5 / 2 4 7: no equal or 10-sum pair along the reading order or down any column
+  const stuck = (adds) => ({ w, board: [1, 3, 5, 2, 4, 7], stage: 0, adds, score: 0, moves: 0, seed: 1, cleared: 0, stages: 0, last: {} });
+  assert.equal(findPair(stuck(0).board, w) === null, true, 'this layout has no pair');
+  assert.equal(overNM(stuck(0)), true);
+  assert.equal(overNM(stuck(1)), false, 'an add is still a move');
+  for (const v of ['7', '9']) {
+    const s = initNM(v, 31);
+    const pair = findPair(s.board, s.w);
+    assert.ok(pair && canMatch(s.board, s.w, pair[0], pair[1]), 'a hint is a legal pair');
+    assert.ok(actionsNM(s).some((a) => Array.isArray(a) && a[0] === pair[0] && a[1] === pair[1]));
+    assert.equal(s.board.length, (v === '9' ? 3 : 4) * Number(v));
   }
 });
