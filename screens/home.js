@@ -97,7 +97,8 @@ export function HomeScreen(root) {
           : t('daily.today', { game: gameName(dailyGame), level: t(`level.${DAILY_LEVEL}`) }))),
     h('span', { class: 'daily-streak', 'aria-label': t('daily.streak', { n: streak.current }) },
       h('span', { class: 'mono-nums' }, String(streak.current)),
-      h('span', { class: 'daily-streak-label' }, t('daily.streakShort'))),
+      h('span', { class: 'daily-streak-label' }, t('daily.streakShort')),
+      streak.best > 0 ? h('span', { class: 'daily-best' }, t('daily.bestShort', { n: streak.best })) : null),
   );
 
   const list = h('ul', { class: 'game-list', role: 'list' });

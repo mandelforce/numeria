@@ -1,6 +1,6 @@
 # Numeria
 
-Offline logic-puzzle web app (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki) for phones.
+Offline logic-puzzle web app (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen) for phones.
 Plain HTML, CSS and native ES modules. No framework and no runtime dependencies. Hosted on GitHub
 Pages and installable to the iPhone Home Screen. Every puzzle is generated in the browser and must
 have exactly one solution.
