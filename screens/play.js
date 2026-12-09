@@ -501,6 +501,8 @@ export function PlayScreen(root, { id, level, seed: seedText }) {
         return;
       }
       if (paused || finished) return;
+      // Space or Enter on a focused button presses that button, not the selected cell.
+      if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button')) return;
       if (controller.onKey && controller.onKey(e)) e.preventDefault();
     }
 

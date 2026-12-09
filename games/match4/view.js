@@ -39,6 +39,7 @@ export function Match4View({ boardEl, api, act, variant }) {
       draw();
       if (state.last.cleared.length) board.flash();
     },
+    onKey: board.onKey,
     destroy: board.destroy,
   };
 }

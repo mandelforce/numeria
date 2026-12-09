@@ -311,6 +311,8 @@ export function ArcadePlayScreen(root, { id, level }) {
       if (mod || e.altKey) return;
       if (key === 'p' || e.key === 'Escape') { e.preventDefault(); openMenu(); return; }
       if (key === 'u') { undo(); return; }
+      // Space or Enter on a focused button presses that button, not the board's cursor cell.
+      if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button')) return;
       if (view.onKey && view.onKey(e)) e.preventDefault();
     }
     const onHide = () => {

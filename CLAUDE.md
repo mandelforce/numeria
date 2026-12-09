@@ -29,6 +29,7 @@ have exactly one solution. Arcade games are the exception: they are endless and 
   Every random spawn comes from the saved seed and move count (`utils/slide.js`), so resume and undo replay
   exactly. Arcade games are left out of the daily puzzle, achievements and share codes (`listPuzzleGames`).
   `components/tile-board.js` (swipe and tap input) and `utils/swipe.js` are shared by the arcade games that play on a square board (Number Match has its own scrolling board). The board edge is `--bs`, so a game can shrink it to make room.
+  A tap-only tile board (onCell, no onDir) has a keyboard cursor: pass `onKey: board.onKey` from the view.
   An action can be a direction, a cell index or `[from, to]`; `act()` returns false for an illegal one.
   Give a module an optional `actions(state)` so the tests can play it. A game that ends by being solved (Slide Puzzle)
   sets `overKey` for its game-over title; the shell sets `--board-w` and `--board-h` for layouts taller than a square

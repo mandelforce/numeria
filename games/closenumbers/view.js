@@ -60,6 +60,7 @@ export function CloseNumbersView({ boardEl, api, act, variant }) {
         api.toast(api.t('closenumbers.solved'));
       }
     },
+    onKey: board.onKey,
     destroy: board.destroy,
   };
 }

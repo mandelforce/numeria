@@ -18,6 +18,7 @@ export function MergeTenView({ boardEl, api, act, variant }) {
       board.render(state.board, { spawn: state.last.spawn, hit: state.last.merged });
       if (state.last.milestone) api.toast(api.t('mergeten.reached'));
     },
+    onKey: board.onKey,
     destroy: board.destroy,
   };
 }

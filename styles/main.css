@@ -1998,6 +1998,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .hd-allin { align-self: center; color: var(--ink-2); font-weight: 700; }
 
 .tile-board.tappable .tile-cell { cursor: pointer; }
+.tile-cell.is-cursor, .nm-cell.is-cursor { outline: 3px solid var(--focus); outline-offset: 1px; } /* keyboard cursor */
 .tile.is-sel { outline: 3px solid var(--ink); outline-offset: -3px; transform: scale(0.92); }
 
 /* Triples: the next tile sits above the board, which shrinks to leave room for it */
