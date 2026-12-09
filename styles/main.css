@@ -2288,3 +2288,75 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .eq-key:active { background: var(--highlight); color: var(--on-highlight); }
 .eq-wide { flex: 1; }
 .eq-enter { flex: 2; background: var(--ink); color: var(--paper); border-color: var(--ink); font-size: 1rem; }
+
+/* ---------- dominosa ---------- */
+.dn-board {
+  --cell: min(calc((var(--board-w) - 8px) / var(--cols)), calc((var(--board-h) - 8px) / var(--rows)));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows: repeat(var(--rows), var(--cell));
+  gap: 0;
+  padding: 4px;
+  border-radius: var(--r-s);
+  background: var(--line);
+  touch-action: manipulation;
+}
+.dn-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: calc(var(--cell) * 0.46);
+  font-weight: 800;
+  cursor: pointer;
+}
+.dn-cell.placed { background: var(--highlight-soft); }
+.dn-cell.placed.j-r { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.dn-cell.placed.j-l { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.dn-cell.placed.j-d { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.dn-cell.placed.j-u { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.dn-cell.placed::after { content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-2); opacity: 0; }
+.dn-cell.placed.j-r::after { right: -3px; top: 50%; opacity: 0.0; }
+.dn-cell.hinted { background: var(--highlight); color: var(--on-highlight); }
+.dn-cell.err { background: var(--error-soft); color: var(--error); }
+.dn-cell.dup { outline: 3px dashed var(--error); outline-offset: -3px; }
+.dn-cell.sel { box-shadow: inset 0 0 0 4px var(--highlight); }
+.board-wrap.solved .dn-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
+.dn-pairs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 2px 0 4px; }
+.dn-pair { min-width: 36px; padding: 3px 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink); font-size: 0.75rem; font-weight: 800; text-align: center; }
+.dn-pair.used { opacity: 0.35; text-decoration: line-through; }
+
+/* ---------- number link ---------- */
+.nl-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+  gap: 2px;
+  width: var(--board-size);
+  height: var(--board-size);
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: var(--r-s);
+  background: var(--line);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nl-cell { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; background: var(--surface); border-radius: 6px; }
+.nl-cell.path::before { content: ""; position: absolute; inset: 31%; background: var(--pc); border-radius: 6px; }
+.nl-cell.path.j-r::before { right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.nl-cell.path.j-l::before { left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.nl-cell.path.j-d::before { bottom: -1px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.nl-cell.path.j-u::before { top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; }
+.nl-cell.end { background: var(--surface); }
+.nl-cell.end::before { content: ""; position: absolute; inset: 12%; border-radius: 50%; background: var(--pc); }
+.nl-num { position: relative; z-index: 1; font-size: calc(var(--board-size) / var(--n) * 0.4); font-weight: 850; color: #fff; }
+.nl-cell.end.light .nl-num { color: #14203F; }
+.nl-cell.err.path { outline: 3px solid var(--error); outline-offset: 1px; }
+.nl-cell.sel { box-shadow: inset 0 0 0 3px var(--highlight); }
+.nl-cell.hinted.path { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18); }
+.board-wrap.solved .nl-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
