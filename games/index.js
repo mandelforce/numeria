@@ -14,6 +14,7 @@ import lightup from './lightup/index.js';
 import tents from './tents/index.js';
 import nurikabe from './nurikabe/index.js';
 import slitherlink from './slitherlink/index.js';
+import minesweeper from './minesweeper/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -28,3 +29,4 @@ registerGame(lightup);
 registerGame(tents);
 registerGame(nurikabe);
 registerGame(slitherlink);
+registerGame(minesweeper);
