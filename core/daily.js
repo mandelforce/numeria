@@ -39,7 +39,8 @@ export function dailyGameId(key, ids = listGames().map((g) => g.id)) {
 
 // ---------- streak ----------
 
-const EMPTY = () => ({ last: null, current: 0, best: 0 });
+const EMPTY = () => ({ last: null, current: 0, best: 0, days: {} });
+const MAX_DAYS = 800; // about two years of history
 
 export function getStreak(today = dateKey()) {
   const data = { ...EMPTY(), ...Store.get('daily', {}) };
@@ -47,14 +48,43 @@ export function getStreak(today = dateKey()) {
   return { current: alive ? data.current : 0, best: data.best, doneToday: data.last === today };
 }
 
+// Returns the streak plus newBest: true when this win set a longer streak than ever before (and it is 2 or more).
 export function recordDailyWin(key = dateKey(), today = dateKey()) {
   const data = { ...EMPTY(), ...Store.get('daily', {}) };
-  if (data.last === key) return getStreak(today);
+  if (data.last === key) return { ...getStreak(today), newBest: false };
+  const oldBest = data.best;
   data.current = data.last === shiftKey(key, -1) ? data.current + 1 : 1;
   data.best = Math.max(data.best, data.current);
   data.last = key;
+  data.days = { ...(data.days || {}), [key]: 1 };
+  const keys = Object.keys(data.days).sort();
+  if (keys.length > MAX_DAYS) for (const old of keys.slice(0, keys.length - MAX_DAYS)) delete data.days[old];
   Store.set('daily', data);
-  return getStreak(today);
+  return { ...getStreak(today), newBest: data.current > oldBest && data.current >= 2 };
+}
+
+// Days solved so far: { total, set: Set of YYYY-MM-DD }.
+export function getSolvedDays() {
+  const days = Store.get('daily', {}).days || {};
+  const keys = Object.keys(days);
+  return { total: keys.length, set: new Set(keys) };
+}
+
+// Weeks of a month for a calendar. weekStart: 0 = Sunday first, 1 = Monday first.
+// Each cell is null (padding) or { day, key, solved, isToday, isFuture }.
+export function monthGrid(year, month, solved = new Set(), today = dateKey(), weekStart = 0) {
+  const first = new Date(year, month, 1);
+  const lead = (first.getDay() - weekStart + 7) % 7;
+  const count = new Date(year, month + 1, 0).getDate();
+  const cells = Array(lead).fill(null);
+  for (let day = 1; day <= count; day++) {
+    const key = dateKey(new Date(year, month, day));
+    cells.push({ day, key, solved: solved.has(key), isToday: key === today, isFuture: key > today });
+  }
+  while (cells.length % 7) cells.push(null);
+  const weeks = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
 }
 
 // ---------- share codes ----------

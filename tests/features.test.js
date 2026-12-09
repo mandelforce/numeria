@@ -131,3 +131,40 @@ test('candidate mask: excludes digits seen in row, column and box', () => {
   for (const d of [2, 3, 5]) assert.equal(mask & (1 << d), 0, `digit ${d} excluded`);
   for (const d of [1, 4, 6, 7, 8, 9]) assert.ok(mask & (1 << d), `digit ${d} possible`);
 });
+
+import { getSolvedDays, monthGrid } from '../core/daily.js';
+
+test('daily calendar: month grid lays out days under the right weekday', () => {
+  // December 2026 starts on a Tuesday and has 31 days.
+  const sunday = monthGrid(2026, 11, new Set(['2026-12-08']), '2026-12-09', 0);
+  assert.equal(sunday[0].findIndex(Boolean), 2, 'Tuesday is the third column when weeks start on Sunday');
+  const monday = monthGrid(2026, 11, new Set(), '2026-12-09', 1);
+  assert.equal(monday[0].findIndex(Boolean), 1, 'Tuesday is the second column when weeks start on Monday');
+  const days = sunday.flat().filter(Boolean);
+  assert.equal(days.length, 31);
+  assert.ok(sunday.every((w) => w.length === 7));
+  assert.equal(days.find((d) => d.day === 8).solved, true);
+  assert.equal(days.find((d) => d.day === 9).isToday, true);
+  assert.equal(days.find((d) => d.day === 10).isFuture, true);
+  // February 2028 is a leap month.
+  assert.equal(monthGrid(2028, 1).flat().filter(Boolean).length, 29);
+});
+
+test('daily: wins are remembered per day, and a longer streak is flagged as a new best', () => {
+  Store.remove('daily');
+  assert.equal(recordDailyWin('2026-12-01', '2026-12-01').newBest, false, 'a first day is not a streak');
+  assert.equal(recordDailyWin('2026-12-02', '2026-12-02').newBest, true, 'two days beats the old best of 1');
+  assert.equal(recordDailyWin('2026-12-03', '2026-12-03').newBest, true);
+  assert.equal(recordDailyWin('2026-12-03', '2026-12-03').newBest, false, 'the same day again changes nothing');
+  assert.equal(recordDailyWin('2026-12-10', '2026-12-10').newBest, false, 'a fresh streak of 1 is not a best');
+  assert.equal(recordDailyWin('2026-12-11', '2026-12-11').newBest, false, 'a streak of 2 does not beat the best of 3');
+  const { total, set } = getSolvedDays();
+  assert.equal(total, 5);
+  assert.ok(set.has('2026-12-02') && !set.has('2026-12-05'));
+  // The history travels with a backup.
+  const text = JSON.stringify(createBackup());
+  Store.remove('daily');
+  restoreBackup(text);
+  assert.equal(getSolvedDays().total, 5);
+  Store.remove('daily');
+});

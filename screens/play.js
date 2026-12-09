@@ -284,7 +284,8 @@ export function PlayScreen(root, { id, level, seed: seedText }) {
       const ms = Math.round(timer.get());
       clearSession(id);
       const result = recordWin(id, session.level, { ms, mistakes: session.mistakes, hints: session.hintsUsed });
-      const streak = session.daily && session.daily === dateKey() ? recordDailyWin(session.daily).current : 0;
+      const daily = session.daily && session.daily === dateKey() ? recordDailyWin(session.daily) : null;
+      const streak = daily ? daily.current : 0;
       haptic('success');
       updateStatus();
       boardWrap.classList.add('solved');
@@ -299,6 +300,7 @@ export function PlayScreen(root, { id, level, seed: seedText }) {
             isBest: result.isBest,
             unlocked: result.unlocked,
             streak,
+            streakBest: !!(daily && daily.newBest),
             onNext: () => navigate(`play/${id}/${session.level}`),
             onLevels: () => navigate(`game/${id}`),
             onHome: () => navigate(''),
