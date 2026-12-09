@@ -200,6 +200,8 @@ export default {
   'hint.lu.other': 'This one needs deeper logic. Row {r}, column {c} gets a bulb.',
   'hint.tn.logic': 'Given the tents you have placed, row {r}, column {c} must hold a tent: a tree or a count has no other place left.',
   'hint.tn.other': 'This one needs deeper logic. Row {r}, column {c} holds a tent.',
+  'hint.nk.logic': 'Given the cells you have marked, row {r}, column {c} must be sea: land there would break an island or leave a cell stranded.',
+  'hint.nk.other': 'This one needs deeper logic. Row {r}, column {c} is sea.',
   'hint.bn.other': 'This one needs deeper logic. Row {r}, column {c} is {color}.',
   'hint.kk.last': 'It is the last empty cell in its run, so it is the run sum {sum} minus the other digits: {d}.',
   'hint.kk.runs': 'Its two runs together allow only {d} in this cell.',

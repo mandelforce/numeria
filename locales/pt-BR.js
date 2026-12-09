@@ -200,6 +200,8 @@ export default {
   'hint.lu.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} recebe uma lâmpada.',
   'hint.tn.logic': 'Com as tendas que você colocou, linha {r}, coluna {c} precisa de uma tenda: uma árvore ou uma contagem não tem outro lugar.',
   'hint.tn.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} recebe uma tenda.',
+  'hint.nk.logic': 'Com as células que você marcou, linha {r}, coluna {c} precisa ser mar: terra ali quebraria uma ilha ou isolaria uma célula.',
+  'hint.nk.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} é mar.',
   'hint.bn.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} é {color}.',
   'hint.kk.last': 'É a última célula vazia da sua sequência, então vale a soma {sum} menos os outros dígitos: {d}.',
   'hint.kk.runs': 'As duas sequências desta célula juntas permitem só o {d}.',
