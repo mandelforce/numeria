@@ -1802,13 +1802,14 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .level-desc { color: var(--ink-2); font-size: 0.9375rem; }
 .arcade-hint { margin: 0 0 8px; text-align: center; color: var(--ink-2); font-size: 0.875rem; }
 .tile-board {
-  --gap: calc(var(--board-size) * 0.022);
+  --bs: var(--board-size);
+  --gap: calc(var(--bs) * 0.022);
   display: grid;
   grid-template-columns: repeat(var(--n), 1fr);
   grid-template-rows: repeat(var(--n), 1fr);
   gap: var(--gap);
-  width: var(--board-size);
-  height: var(--board-size);
+  width: var(--bs);
+  height: var(--bs);
   padding: var(--gap);
   box-sizing: border-box;
   border-radius: var(--r-m);
@@ -1828,12 +1829,12 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
   justify-content: center;
   border-radius: 8px;
   font-weight: 800;
-  font-size: calc(var(--board-size) / var(--n) * 0.44);
+  font-size: calc(var(--bs) / var(--n) * 0.44);
   color: var(--ink);
   background: hsl(var(--th, 210) 70% var(--tl, 82%));
 }
-.tile.digits-4 { font-size: calc(var(--board-size) / var(--n) * 0.34); }
-.tile.digits-5 { font-size: calc(var(--board-size) / var(--n) * 0.28); }
+.tile.digits-4 { font-size: calc(var(--bs) / var(--n) * 0.34); }
+.tile.digits-5 { font-size: calc(var(--bs) / var(--n) * 0.28); }
 .tile.is-new { animation: tile-pop 0.18s ease; }
 .tile.is-hit { animation: tile-merge 0.18s ease; }
 @keyframes tile-pop { from { transform: scale(0.4); } }
@@ -1991,3 +1992,10 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 
 .tile-board.tappable .tile-cell { cursor: pointer; }
 .tile.is-sel { outline: 3px solid var(--ink); outline-offset: -3px; transform: scale(0.92); }
+
+/* Triples: the next tile sits above the board, which shrinks to leave room for it */
+.next-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: var(--board-size); }
+.next-wrap .tile-board { --bs: calc(var(--board-size) - 52px); }
+.next-peek { display: flex; align-items: center; gap: 10px; height: 44px; }
+.next-label { color: var(--ink-2); font-weight: 700; }
+.peek-tile { width: 40px; height: 40px; font-size: 1.5rem; }

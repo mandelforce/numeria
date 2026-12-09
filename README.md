@@ -1,8 +1,8 @@
 # Numeria
 
-Offline logic puzzles for your phone: Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, a guess-free Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number and Hidato, plus the endless 2048, Tens, Merge Ten and Match 4.
+Offline logic puzzles for your phone: Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, a guess-free Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number and Hidato, plus the endless 2048, Tens, Merge Ten, Match 4 and Triples (a Threes-style slider).
 
-Every puzzle is generated on your device and has exactly one solution. Arcade games (2048, Tens, Merge Ten, Match 4) are endless and play for score. Plain HTML, CSS and ES modules,
+Every puzzle is generated on your device and has exactly one solution. Arcade games (2048, Tens, Merge Ten, Match 4, Triples) are endless and play for score. Plain HTML, CSS and ES modules,
 with no framework and no runtime dependencies. It works in Safari on iOS 15 or later and in current
 Chrome on Android, and it can be installed to the Home Screen.
 

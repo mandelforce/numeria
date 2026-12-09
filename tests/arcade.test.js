@@ -7,6 +7,7 @@ import { slideLine, move as moveMerge, init as initMerge, isOver as overMerge } 
 import { findRuns, move as moveTens, init as initTens, isOver as overTens } from '../games/tens/engine.js';
 import { slideLines } from '../utils/slide.js';
 import { groupOf, move as moveTen, init as initTen, isOver as overTen } from '../games/mergeten/engine.js';
+import { combine, tileScore, score as scoreTriples, move as moveTriples, init as initTriples, isOver as overTriples } from '../games/triples/engine.js';
 import { findGroups, reachable, move as moveM4, init as initM4, isOver as overM4 } from '../games/match4/engine.js';
 
 const DIRS = ['up', 'down', 'left', 'right'];
@@ -14,8 +15,8 @@ const legal = (g, s) => (g.actions ? g.actions(s) : DIRS).map((a) => g.move(s, a
 
 test('registry: arcade games are listed apart from puzzle games', () => {
   assert.equal(listPuzzleGames().length, 20);
-  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4']);
-  assert.equal(listGames().length, 24);
+  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples']);
+  assert.equal(listGames().length, 25);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {
@@ -203,4 +204,47 @@ test('Match 4: lining up four clears them for 40 points, and a full board ends t
   assert.equal(overM4({ board: Array(16).fill(1) }), true);
   assert.equal(overM4({ board: [0, ...Array(15).fill(1)] }), false);
   for (const v of ['5', '6', '7']) assert.deepEqual(findGroups(initM4(v, 21).board, Number(v)), []);
+});
+
+test('Triples: only 1+2 and equal tiles of 3 or more combine', () => {
+  assert.equal(combine(1, 2), 3);
+  assert.equal(combine(2, 1), 3);
+  assert.equal(combine(1, 1), 0);
+  assert.equal(combine(2, 2), 0);
+  assert.equal(combine(3, 3), 6);
+  assert.equal(combine(12, 12), 24);
+  assert.equal(combine(3, 6), 0);
+  assert.deepEqual([3, 6, 12, 24].map(tileScore), [3, 9, 27, 81]);
+  assert.equal(tileScore(1) + tileScore(2), 0);
+});
+
+test('Triples: a swipe moves every tile one step, a gap shifts the line, a merge needs a touching pair', () => {
+  const state = (rows) => ({ n: 4, board: rows.flat(), score: 0, moves: 0, seed: 1, deck: [1, 2, 3], refills: 1, last: {} });
+  const left = moveTriples(state([[0, 3, 3, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left');
+  assert.deepEqual(left.board.slice(0, 3), [3, 3, 0], 'the pair shifts first, it does not merge in the same move');
+  assert.equal(left.last.merged.length, 0);
+  const merge = moveTriples(state([[3, 3, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left');
+  assert.equal(merge.board[0], 6);
+  assert.deepEqual(merge.last.merged, [0]);
+  const oneTwo = moveTriples(state([[1, 2, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]), 'left');
+  assert.equal(oneTwo.board[0], 3);
+  assert.equal(moveTriples(state([[1, 1, 1, 1], [2, 2, 2, 2], [1, 1, 1, 1], [2, 2, 2, 2]]), 'left'), null, 'full rows of non-combining tiles cannot move');
+  assert.equal(overTriples(state([[1, 1, 1, 1], [2, 2, 2, 2], [1, 1, 1, 1], [2, 2, 2, 2]])), false, 'up and down still merge 1 with 2');
+});
+
+test('Triples: the new tile always enters an empty edge cell and comes from the shown deck', () => {
+  for (const v of ['4', '5']) {
+    let s = initTriples(v, 33);
+    for (let i = 0; i < 200 && !overTriples(s); i++) {
+      const shown = s.deck[0];
+      const next = ['left', 'up', 'right', 'down'].map((d) => moveTriples(s, d)).filter(Boolean)[i % 2];
+      if (!next) break;
+      const before = s.board.filter(Boolean).length;
+      assert.equal(next.board.filter(Boolean).length, before + 1 - next.last.merged.length, 'a tile was lost or overwritten');
+      assert.equal(next.board[next.last.spawn], shown, 'the entering tile is the one that was shown');
+      assert.equal(scoreTriples(next), next.score);
+      s = next;
+    }
+  }
+  assert.equal(initTriples('4', 5).board.filter(Boolean).length, 9);
 });
