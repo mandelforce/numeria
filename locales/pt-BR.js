@@ -5,6 +5,9 @@ export default {
   'home.resume': 'Continuar',
   'home.levelsSolved': '{n} de 4 níveis resolvidos',
   'home.offline': 'Funciona offline',
+  'home.favorites': 'Favoritos',
+  'home.favorite': 'Adicionar {game} aos favoritos',
+  'home.unfavorite': 'Remover {game} dos favoritos',
 
   'nav.back': 'Voltar',
   'nav.home': 'Início',

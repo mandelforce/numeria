@@ -5,6 +5,9 @@ export default {
   'home.resume': 'Resume',
   'home.levelsSolved': '{n} of 4 levels solved',
   'home.offline': 'Works offline',
+  'home.favorites': 'Favorites',
+  'home.favorite': 'Add {game} to favorites',
+  'home.unfavorite': 'Remove {game} from favorites',
 
   'nav.back': 'Back',
   'nav.home': 'Home',

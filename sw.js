@@ -28,6 +28,7 @@ const ASSETS = [
   './core/session.js',
   './core/version.js',
   './core/daily.js',
+  './core/favorites.js',
   './core/achievements.js',
   './core/backup.js',
   './locales/en.js',

@@ -8,6 +8,7 @@ import { navigate } from '../app/router.js';
 import { iconButton, confirmDialog, showSheet, toast } from '../components/ui.js';
 import { ICONS } from '../components/icons.js';
 import { haptic } from '../core/haptics.js';
+import { getFavorites, isFavorite, toggleFavorite } from '../core/favorites.js';
 
 // Start (or resume) a puzzle with a fixed seed. Asks before discarding an unfinished game.
 async function openFixed(id, level, param, daily = null) {
@@ -59,6 +60,20 @@ function enterCode() {
   });
 }
 
+function starButton(game, onChange) {
+  const label = () => t(isFavorite(game.id) ? 'home.unfavorite' : 'home.favorite', { game: gameName(game) });
+  const btn = h('button', { type: 'button', class: 'fav-btn', 'aria-pressed': String(isFavorite(game.id)), 'aria-label': label() },
+    icon(ICONS.star));
+  btn.addEventListener('click', () => {
+    haptic('tap');
+    const on = toggleFavorite(game.id);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', label());
+    if (onChange) onChange();
+  });
+  return btn;
+}
+
 export function HomeScreen(root) {
   const screen = h('main', { class: 'screen home' });
 
@@ -101,7 +116,30 @@ export function HomeScreen(root) {
       streak.best > 0 ? h('span', { class: 'daily-best' }, t('daily.bestShort', { n: streak.best })) : null),
   );
 
+  // Favorites strip: starred games as tiles, for one-tap access.
+  const favSection = h('section', { class: 'fav-strip', 'aria-label': t('home.favorites') });
   const list = h('ul', { class: 'game-list', role: 'list' });
+
+  function renderFavorites() {
+    favSection.replaceChildren();
+    const games = getFavorites().map((id) => getGame(id)).filter(Boolean);
+    favSection.hidden = games.length === 0;
+    if (!games.length) return;
+    favSection.append(
+      h('h2', { class: 'fav-title' }, t('home.favorites')),
+      h('div', { class: 'fav-tiles' }, games.map((game) =>
+        h('button', {
+          type: 'button',
+          class: 'fav-tile',
+          onClick: () => {
+            haptic('tap');
+            navigate(`game/${game.id}`);
+          },
+        },
+        h('span', { class: 'game-icon', 'aria-hidden': 'true', html: game.icon }),
+        h('span', { class: 'fav-name' }, gameName(game))))),
+    );
+  }
 
   for (const game of listGames()) {
     const session = loadSession(game.id);
@@ -152,6 +190,7 @@ export function HomeScreen(root) {
             h('span', {}, t('home.resume')),
           )
         : null,
+      starButton(game, renderFavorites),
     );
     list.append(row);
   }
@@ -159,6 +198,7 @@ export function HomeScreen(root) {
   const codeBtn = h('button', { type: 'button', class: 'btn btn-secondary btn-block code-btn', onClick: enterCode },
     icon(ICONS.share), h('span', {}, t('home.enterCode')));
 
-  screen.append(header, daily, list, codeBtn);
+  renderFavorites();
+  screen.append(header, daily, favSection, list, codeBtn);
   root.append(screen);
 }
