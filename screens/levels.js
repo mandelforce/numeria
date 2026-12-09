@@ -100,6 +100,7 @@ export function LevelsScreen(root, { id }) {
     list.append(h('li', {}, btn));
   });
   screen.append(list);
+  if (game.LevelsExtra) screen.append(game.LevelsExtra());
 
   const rulesKey = `${id}.rules`;
   const rules = t(rulesKey);

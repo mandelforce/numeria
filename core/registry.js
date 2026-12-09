@@ -10,6 +10,9 @@
 //   GameScreen(ctx) -> controller        see screens/play.js for the contract
 // }
 //
+// A puzzle game may also set onWin(puzzle) -> node|null (called when solved; the node is shown on the win sheet)
+// and LevelsExtra() -> node (shown on its level screen). Nonogram Pictures uses both for its collection.
+//
 // Arcade games (endless, score-based, e.g. 2048) set kind: 'arcade' and have no generatePuzzle or solve:
 // {
 //   id, name, icon, strings, kind: 'arcade',

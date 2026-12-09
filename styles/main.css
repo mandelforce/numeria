@@ -2096,3 +2096,16 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .cn-head { display: flex; justify-content: space-between; align-items: center; width: calc(var(--board-size) - 52px); height: 40px; font-weight: 700; color: var(--ink-2); }
 .cn-head.low .cn-left { color: var(--error); }
 .tile.is-ok { box-shadow: inset 0 0 0 3px var(--ink); }
+
+/* ---------- nonogram pictures: reveal and collection ---------- */
+.pic-reveal { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 12px; }
+.pic-art { width: 148px; height: 148px; border-radius: var(--r-m); background: var(--surface-2); padding: 8px; box-sizing: border-box; }
+.pic-art svg, .pic-thumb svg { width: 100%; height: 100%; display: block; }
+.pic-name { margin: 0; font-size: 1.125rem; font-weight: 800; }
+.pic-count { margin: 0 0 10px; color: var(--ink-2); font-weight: 600; }
+.pic-grid { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px 10px; }
+.pic-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.pic-thumb { width: 72px; height: 72px; padding: 5px; box-sizing: border-box; border-radius: var(--r-s); background: var(--surface-2); }
+.pic-thumb.locked { display: flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 1.75rem; font-weight: 800; border: 2px dashed var(--line); background: transparent; }
+.pic-label { font-size: 0.8125rem; font-weight: 700; color: var(--ink-2); }
+.pic-item.got .pic-label { color: var(--ink); }

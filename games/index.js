@@ -23,6 +23,7 @@ import findnum from './findnum/index.js';
 import hidato from './hidato/index.js';
 import sujiko from './sujiko/index.js';
 import kakurasu from './kakurasu/index.js';
+import nonopic from './nonopic/index.js';
 import merge from './merge/index.js';
 import tens from './tens/index.js';
 import mergeten from './mergeten/index.js';
@@ -53,6 +54,7 @@ registerGame(findnum);
 registerGame(hidato);
 registerGame(sujiko);
 registerGame(kakurasu);
+registerGame(nonopic);
 // Arcade games: endless and score-based.
 registerGame(merge);
 registerGame(tens);

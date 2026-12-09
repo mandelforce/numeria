@@ -4,7 +4,7 @@ import { showSheet } from '../components/ui.js';
 import { ICONS } from '../components/icons.js';
 
 // Shared by every game. Opened by the play screen once the puzzle is solved.
-export function showVictory({ ms, mistakes, hints, autoCheck, isBest, unlocked, streak = 0, streakBest = false, onNext, onLevels, onHome }) {
+export function showVictory({ ms, mistakes, hints, autoCheck, isBest, unlocked, streak = 0, streakBest = false, extra = null, onNext, onLevels, onHome }) {
   const stat = (label, value, extra = '') =>
     h('div', { class: `v-stat ${extra}` }, h('span', { class: 'v-value' }, value), h('span', { class: 'v-label' }, label));
 
@@ -17,6 +17,7 @@ export function showVictory({ ms, mistakes, hints, autoCheck, isBest, unlocked, 
   const body = h(
     'div',
     { class: 'victory' },
+    extra,
     h('div', { class: 'v-stats' },
       stat(t('victory.time'), formatTime(ms), isBest ? 'is-best' : ''),
       stat(t('victory.mistakes'), autoCheck ? String(mistakes) : '–'),
