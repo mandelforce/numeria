@@ -16,6 +16,7 @@ import nurikabe from './nurikabe/index.js';
 import slitherlink from './slitherlink/index.js';
 import minesweeper from './minesweeper/index.js';
 import suguru from './suguru/index.js';
+import hashi from './hashi/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -32,3 +33,4 @@ registerGame(nurikabe);
 registerGame(slitherlink);
 registerGame(minesweeper);
 registerGame(suguru);
+registerGame(hashi);
