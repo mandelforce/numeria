@@ -1,7 +1,7 @@
 # Numeria
 
 Offline logic-puzzle web app (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number, Hidato, Sujiko, Kakurasu, Nonogram Pictures) for phones,
-plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match).
+plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match, Drop the Number, 24 Game, Countdown).
 Plain HTML, CSS and native ES modules. No framework and no runtime dependencies. Hosted on GitHub
 Pages and installable to the iPhone Home Screen. Every puzzle is generated in the browser and must
 have exactly one solution. Arcade games are the exception: they are endless and score-based.
@@ -34,6 +34,8 @@ have exactly one solution. Arcade games are the exception: they are endless and 
 - A puzzle game may add `onWin(puzzle)` (returns a node for the win sheet) and `LevelsExtra()` (a node under its
   levels). Nonogram Pictures uses them for its collection of revealed pictures. Its drawings live in
   `games/nonopic/pictures.js`; `tests/nonopic.test.js` checks that every drawing is a unique, line-solvable nonogram.
+- `utils/arith.js` and `utils/arith-engine.js` are the exact-fraction arithmetic, solver and round engine shared by the
+  24 Game and Countdown; `components/arith-view.js` is their screen. Each game only supplies `makeRound`.
 - `utils/sums.js` has the digit-set and sum helpers shared by Kakuro and Killer Sudoku.
 - `styles/main.css` holds all styles. Colors are tokens on `:root`, overridden for
   `data-theme="dark"` and `data-contrast="high"`.
