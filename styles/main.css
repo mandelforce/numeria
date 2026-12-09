@@ -416,6 +416,7 @@ h1, h2, h3, p { margin: 0; }
 .tool-slot { display: contents; }
 .tool-btn {
   flex: 1;
+  min-width: 0; /* long labels (pt-BR) wrap instead of pushing the last button off-screen */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -432,7 +433,7 @@ h1, h2, h3, p { margin: 0; }
 .tool-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .tool-btn.is-empty .tool-icon { opacity: 0.4; }
 .tool-icon { position: relative; display: inline-flex; }
-.tool-label { font-size: 0.75rem; font-weight: 700; }
+.tool-label { font-size: 0.75rem; font-weight: 700; text-align: center; line-height: 1.15; }
 .tool-badge {
   position: absolute;
   top: -6px;
@@ -2362,7 +2363,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .board-wrap.solved .nl-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
 
 /* ---------- bulls and cows ---------- */
-.bc-wrap { display: flex; flex-direction: column; gap: 8px; width: min(var(--board-w), 420px); height: var(--board-h); margin: 0 auto; }
+.bc-wrap { --key-h: 46px; display: flex; flex-direction: column; gap: 8px; width: min(var(--board-w), 420px); height: var(--board-h); margin: 0 auto; }
 .bc-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; -webkit-overflow-scrolling: touch; }
 .bc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: var(--r-m); background: var(--surface); border: 2px solid var(--line); }
 .bc-row.current { border-color: var(--highlight); }

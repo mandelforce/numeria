@@ -6,7 +6,7 @@ import { h } from '../../utils/dom.js';
 // one move for undo. Tap a coloured cell to wipe that path.
 
 export const COLORS = ['#E5484D', '#3B82F6', '#3FB950', '#F5832A', '#8B5CF6', '#F472B6', '#38BDF8', '#A16207', '#A3D95B', '#FFD43B', '#9AA5BD', '#1B2A4E'];
-const DARK_TEXT = new Set([3, 6, 7, 9, 10, 11]); // colours (1-based) light enough for dark numbers
+const DARK_TEXT = new Set([3, 4, 6, 7, 9, 10, 11]); // colours (1-based) light enough for dark numbers
 
 export function NumberLinkScreen({ puzzle, savedState, api, boardEl }) {
   const { n, ends, solution } = puzzle;
