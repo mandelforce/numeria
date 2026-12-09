@@ -1,7 +1,7 @@
 # Numeria
 
 Offline logic-puzzle web app (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number, Hidato, Sujiko, Kakurasu, Nonogram Pictures) for phones,
-plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers).
+plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match).
 Plain HTML, CSS and native ES modules. No framework and no runtime dependencies. Hosted on GitHub
 Pages and installable to the iPhone Home Screen. Every puzzle is generated in the browser and must
 have exactly one solution. Arcade games are the exception: they are endless and score-based.
@@ -28,7 +28,7 @@ have exactly one solution. Arcade games are the exception: they are endless and 
   The shell owns score and best, 3 undos, menu, auto-save, game over and stats (`core/arcade.js`).
   Every random spawn comes from the saved seed and move count (`utils/slide.js`), so resume and undo replay
   exactly. Arcade games are left out of the daily puzzle, achievements and share codes (`listPuzzleGames`).
-  `components/tile-board.js` (swipe and tap input) and `utils/swipe.js` are shared by the seven arcade games. The board edge is `--bs`, so a game can shrink it to make room.
+  `components/tile-board.js` (swipe and tap input) and `utils/swipe.js` are shared by the arcade games that play on a square board (Number Match has its own scrolling board). The board edge is `--bs`, so a game can shrink it to make room.
   An action can be a direction, a cell index or `[from, to]`; `act()` returns false for an illegal one.
   Give a module an optional `actions(state)` so the tests can play it.
 - A puzzle game may add `onWin(puzzle)` (returns a node for the win sheet) and `LevelsExtra()` (a node under its
