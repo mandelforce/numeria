@@ -1,6 +1,6 @@
 {
   "name": "numeria",
-  "version": "1.17.0",
+  "version": "1.17.1",
   "private": true,
   "type": "module",
   "description": "Numeria: offline logic puzzle collection (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number, Hidato, Sujiko, Kakurasu, Nonogram Pictures, Dominosa, Number Link, Magic Square) and arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match, Drop the Number, 24 Game, Countdown, Slide Puzzle, Equation Guess, Bulls and Cows).",
