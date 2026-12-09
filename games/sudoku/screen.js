@@ -142,6 +142,15 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
       api.commit(fillNotePatches());
     }
 
+    function clearNotePatches(i, bit) {
+      const out = [];
+      for (const p of peers[i]) {
+        const pc = state.cells[p];
+        if (!pc.v && pc.n & bit) out.push({ i: p, before: pc, after: { ...pc, n: pc.n & ~bit } });
+      }
+      return out;
+    }
+
     function input(d) {
       const cell = state.cells[sel];
       if (!editable(cell)) {
