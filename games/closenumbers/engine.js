@@ -114,6 +114,7 @@ export const isOver = (state) => state.movesLeft <= 0;
 
 export function actions(state) {
   const out = [];
+  if (state.movesLeft <= 0) return out;
   for (let a = 0; a < state.n * state.n; a++) {
     for (const b of neighbors(a, state.n)) if (b > a && state.board[a] !== state.board[b]) out.push([a, b]);
   }

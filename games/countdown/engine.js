@@ -37,7 +37,8 @@ export function makeRound(variant, seed, index, level) {
     const good = reachable.filter((m) => m.v[0] >= 101 && m.v[0] <= 999 && m.uses >= minUses && !numbers.includes(m.v[0]));
     if (good.length) return { tiles: numbers.map((v) => frac(v)), target: good[Math.floor(rng() * good.length)].v };
   }
-  return { tiles: [100, 75, 50, 25, 6, 3].slice(0, n).map((v) => frac(v)), target: frac(952) };
+  // Never reached in practice; both fallbacks can be solved (952 needs the 3, so five numbers aim for 750).
+  return { tiles: [100, 75, 50, 25, 6, 3].slice(0, n).map((v) => frac(v)), target: frac(n >= 6 ? 952 : 750) };
 }
 
 export const engine = createArithEngine({ makeRound, intOnly: true, useAll: false });

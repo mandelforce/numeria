@@ -751,3 +751,14 @@ test('Bulls and Cows: the guess limit is fair, because a sensible player can cra
     assert.ok(tries <= BC_MAX[5], `5 digits: code ${secret} needs ${tries} guesses`);
   }
 });
+
+test('sliding games refuse an unknown direction instead of sliding down', () => {
+  for (const [id, init, move, variant] of [['merge', initMerge, moveMerge, '4'], ['tens', initTens, moveTens, '5'], ['triples', initTriples, moveTriples, '4']]) {
+    const state = init(variant, 7);
+    for (const bad of [null, 'foo', 0, ['down']]) assert.equal(move(state, bad), null, `${id} accepted ${JSON.stringify(bad)}`);
+  }
+});
+
+test('Close Numbers lists no actions once its moves are used up', () => {
+  assert.deepEqual(actionsCN({ ...initCN('5', 3), movesLeft: 0 }), []);
+});

@@ -58,6 +58,7 @@ export function init(variant, seed) {
 }
 
 export function move(state, dir) {
+  if (!DIRS.includes(dir)) return null; // slideLines treats any other value as 'down'
   const { n } = state;
   const board = state.board.slice();
   for (const line of slideLines(n, dir)) {

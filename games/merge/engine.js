@@ -42,6 +42,7 @@ export function slideLine(values) {
 }
 
 export function move(state, dir) {
+  if (!DIRS.includes(dir)) return null; // slideLines treats any other value as 'down'
   const { n } = state;
   const board = state.board.slice();
   let gained = 0;

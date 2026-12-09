@@ -79,7 +79,8 @@ export function makeSecret(len, seed, index, level) {
     const text = `${left}=${value[0]}`;
     if (text.length === len && validEquation(text, len)) return text;
   }
-  return len >= 8 ? '12+34=46'.padEnd(len, '0').slice(0, len) : '9*7=63';
+  // Never reached in practice: a valid equation of each length.
+  return { 6: '9*7=63', 8: '12+34=46', 10: '12+34+5=51' }[len] || '9*7=63';
 }
 
 export function init(variant, seed) {
