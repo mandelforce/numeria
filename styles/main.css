@@ -392,6 +392,7 @@ h1, h2, h3, p { margin: 0; }
 .stat .icon { width: 20px; height: 20px; color: var(--ink-2); }
 .stat-label { color: var(--ink-2); font-weight: 600; }
 .stat.bump { animation: bump 0.35s ease; color: var(--error); }
+.stat-time.is-low, .stat-time.is-low .icon { color: var(--error); }
 @keyframes bump { 40% { transform: scale(1.18); } }
 
 .board-wrap {

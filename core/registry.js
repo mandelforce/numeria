@@ -22,6 +22,7 @@
 //   actions(state) -> action[]          optional; every legal action, used by tests
 //   isOver(state) -> boolean
 //   score(state) -> number              extra(state) -> number (e.g. biggest tile), label '<id>.extra'
+//   timeLimit(variant) -> seconds       optional; a variant with a limit ends when the clock runs out (Merge Ten timed)
 //   extraLow: true                      when a smaller extra is better (Slide Puzzle moves); only finished runs count
 //   overKey: i18n key for the game-over title when the game ends by being solved (default 'arcade.over')
 //   GameView({ boardEl, api, act, variant }) -> { render(state), onKey(e), destroy() }

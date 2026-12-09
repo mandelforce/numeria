@@ -22,6 +22,8 @@ export default {
   'arcade.newGame': 'Novo jogo',
   'arcade.newConfirm': 'Descartar esta partida e começar outra no mesmo tabuleiro?',
   'arcade.over': 'Fim de jogo',
+  'arcade.time': 'Tempo',
+  'arcade.timeUp': 'Acabou o tempo',
   'arcade.newBest': 'Novo recorde',
   'arcade.playAgain': 'Jogar de novo',
   'arcade.col.board': 'Tabuleiro',

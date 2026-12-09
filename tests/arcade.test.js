@@ -776,3 +776,19 @@ test('a lower-is-better extra keeps the lowest finished run', async () => {
   recordArcadeEnd('merge', '4', { score: 10, extra: 32, previousBest: 10 });
   assert.equal(getArcadeStats('merge', '4').bestExtra, 64);
 });
+
+test('Merge Ten timed: a 5 x 5 board with a 5-minute limit, and never over by itself', () => {
+  const g = getGame('mergeten');
+  assert.ok(g.variants.includes('timed'));
+  assert.equal(g.timeLimit('timed'), 300);
+  assert.equal(g.timeLimit('5'), 0);
+  let s = initTen('timed', 5);
+  assert.equal(s.n, 5);
+  assert.equal(s.board.length, 25);
+  for (let k = 0; k < 300; k++) {
+    const a = g.actions(s);
+    assert.ok(a.length, 'a move always exists');
+    s = moveTen(s, a[k % a.length]);
+  }
+  assert.equal(overTen(s), false);
+});

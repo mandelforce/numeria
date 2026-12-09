@@ -1,7 +1,8 @@
+import { sizeOf } from './engine.js';
 import { createTileBoard } from '../../components/tile-board.js';
 
 export function MergeTenView({ boardEl, api, act, variant }) {
-  const n = Number(variant);
+  const n = sizeOf(variant);
   const board = createTileBoard({
     n,
     label: api.t('mergeten.boardLabel', { n }),

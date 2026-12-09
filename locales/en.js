@@ -22,6 +22,8 @@ export default {
   'arcade.newGame': 'New game',
   'arcade.newConfirm': 'Discard this game and start a new one on the same board?',
   'arcade.over': 'Game over',
+  'arcade.time': 'Time',
+  'arcade.timeUp': "Time's up",
   'arcade.newBest': 'New best score',
   'arcade.playAgain': 'Play again',
   'arcade.col.board': 'Board',
