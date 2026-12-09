@@ -18,9 +18,9 @@ const DIRS = ['up', 'down', 'left', 'right'];
 const legal = (g, s) => (g.actions ? g.actions(s) : DIRS).map((a) => g.move(s, a)).filter(Boolean);
 
 test('registry: arcade games are listed apart from puzzle games', () => {
-  assert.equal(listPuzzleGames().length, 25);
+  assert.equal(listPuzzleGames().length, 26);
   assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers', 'numbermatch', 'dropnumber', 'game24', 'countdown', 'slidepuzzle', 'equation', 'bullscows']);
-  assert.equal(listGames().length, 39);
+  assert.equal(listGames().length, 40);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {
