@@ -11,6 +11,7 @@ import futoshiki from './futoshiki/index.js';
 import kenken from './kenken/index.js';
 import hitori from './hitori/index.js';
 import lightup from './lightup/index.js';
+import tents from './tents/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -22,3 +23,4 @@ registerGame(futoshiki);
 registerGame(kenken);
 registerGame(hitori);
 registerGame(lightup);
+registerGame(tents);

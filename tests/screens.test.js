@@ -93,6 +93,9 @@ function mount(game, level, settingsPatch = {}) {
   return { puzzle, controller, api };
 }
 
+// Games where a cell is marked by tapping, not by typing the answer: the cursor is not placed on a solution cell.
+const TAP_GAMES = new Set(['nonogram', 'hitori', 'lightup', 'tents']);
+
 const key = (k) => ({ key: k, preventDefault() {}, target: null });
 
 for (const game of listGames()) {
@@ -104,7 +107,7 @@ for (const game of listGames()) {
       const first = cells.findIndex((c, i) => !c.v && !c.fixed && puzzle.solution[i]);
 
       // Typing the correct value for the first empty cell must put it on the board.
-      if (game.id !== 'nonogram' && game.id !== 'hitori') {
+      if (!TAP_GAMES.has(game.id)) {
         const digit = puzzle.solution[first];
         assert.ok(controller.onKey(key(String(digit))), 'key was handled');
         assert.equal(controller.state.cells[first].v, digit, 'the correct digit was dropped');

@@ -198,6 +198,8 @@ export default {
   'hint.ht.other': 'This one needs deeper logic. Shade row {r}, column {c} ({num}).',
   'hint.lu.logic': 'Given what you have placed, row {r}, column {c} needs a bulb: it is the only way left to light a cell or meet a number.',
   'hint.lu.other': 'This one needs deeper logic. Row {r}, column {c} gets a bulb.',
+  'hint.tn.logic': 'Given the tents you have placed, row {r}, column {c} must hold a tent: a tree or a count has no other place left.',
+  'hint.tn.other': 'This one needs deeper logic. Row {r}, column {c} holds a tent.',
   'hint.bn.other': 'This one needs deeper logic. Row {r}, column {c} is {color}.',
   'hint.kk.last': 'It is the last empty cell in its run, so it is the run sum {sum} minus the other digits: {d}.',
   'hint.kk.runs': 'Its two runs together allow only {d} in this cell.',
