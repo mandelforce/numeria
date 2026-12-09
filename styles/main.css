@@ -2226,6 +2226,18 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .ar-btn:disabled { opacity: 0.45; }
 .ar-skip { color: var(--error); }
 .ar-note { margin: 0; min-height: 1.25em; color: var(--error); font-size: 0.875rem; font-weight: 700; text-align: center; }
+/* Short phones (320×568): two rows of six tiles plus the operators would run under the toolbar. */
+@media (max-height: 620px) {
+  .ar-wrap { gap: 6px; }
+  .ar-target-num { font-size: 2rem; padding: 2px 14px; }
+  .ar-tiles { gap: 6px; min-height: 48px; }
+  .ar-tiles.wrap3 { max-width: 168px; }
+  .ar-tile { width: 48px; height: 48px; font-size: 1.25rem; }
+  .ar-tile.long { font-size: 0.9375rem; }
+  .ar-op { width: 56px; height: 46px; font-size: 1.5rem; }
+  .ar-btn { min-height: 44px; }
+  .ar-note { min-height: 0; }
+}
 
 /* ---------- equation guess ---------- */
 .eq-wrap {
@@ -2251,7 +2263,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .eq-row { display: flex; gap: var(--gap); width: 100%; justify-content: center; }
 .eq-cell {
   flex: 1 1 0;
-  max-width: 44px;
+  max-width: min(44px, var(--cell-max, 44px));
   aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
@@ -2261,7 +2273,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
   border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
-  font-size: clamp(0.875rem, 4.6vw, 1.5rem);
+  font-size: min(clamp(0.875rem, 4.6vw, 1.5rem), calc(var(--cell-max, 44px) * 0.55));
   font-weight: 800;
 }
 .eq-cell.filled { border-color: var(--ink-2); }
@@ -2382,13 +2394,14 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .mq-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .mq-target { margin: 0; font-size: 0.9375rem; font-weight: 750; color: var(--ink-2); text-align: center; }
 .mq-board {
+  --mq-size: min(var(--board-size), calc(var(--board-h, var(--board-size)) - var(--mq-top, 24px) - 6px));
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--n), 1fr) 0.6fr;
   grid-template-rows: repeat(var(--n), 1fr) 0.6fr;
   gap: 3px;
-  width: var(--board-size);
-  height: var(--board-size);
+  width: var(--mq-size);
+  height: var(--mq-size);
   padding: 3px;
   box-sizing: border-box;
   border-radius: var(--r-s);
@@ -2425,8 +2438,8 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
   font-weight: 800;
   pointer-events: none;
 }
-.mq-corner { flex-direction: column; font-size: 0.6875rem; }
-.mq-corner .mq-sum { background: none; font-size: 0.6875rem; }
+.mq-corner { flex-direction: column; font-size: min(0.6875rem, calc(var(--mq-size) / 24)); line-height: 1.1; }
+.mq-corner .mq-sum { background: none; font-size: inherit; }
 .mq-sum.none { color: var(--ink-2); font-weight: 600; }
 .mq-sum.met { color: var(--success); }
 .mq-sum.bad { color: var(--error); }

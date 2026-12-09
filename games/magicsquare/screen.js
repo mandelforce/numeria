@@ -56,7 +56,14 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
     e.preventDefault();
     select(Number(cell.dataset.i));
   });
-  boardEl.append(h('div', { class: 'mq-wrap' }, target_, board));
+  // The target line makes the content taller than the square slot, so the slot sizes to its content.
+  boardEl.classList.add('free-size');
+  const wrap = h('div', { class: 'mq-wrap' }, target_, board);
+  boardEl.append(wrap);
+  // The target line sits above the board, so the board gets the slot height minus that line.
+  const fitTarget = () => wrap.style.setProperty('--mq-top', `${target_.offsetHeight}px`);
+  const ro = new ResizeObserver(fitTarget);
+  ro.observe(target_);
 
   const eraseBtn = toolButton({ svg: ICONS.erase, label: api.t('tool.erase'), onClick: () => put(0) });
   toolsEl.append(eraseBtn);
@@ -197,5 +204,5 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
     eraseBtn.disabled = frozen(cur) || !cur.v;
   }
 
-  return { state, render, hint, isSolved, onKey, destroy() { clearTimeout(typedTimer); } };
+  return { state, render, hint, isSolved, onKey, destroy() { clearTimeout(typedTimer); ro.disconnect(); } };
 }
