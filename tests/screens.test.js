@@ -51,6 +51,7 @@ class FakeEl extends FakeNode {
 globalThis.Node = FakeNode;
 globalThis.document = {
   createElement: (tag) => new FakeEl(tag),
+  createElementNS: (ns, tag) => new FakeEl(tag),
   createTextNode: (text) => new FakeText(text),
   documentElement: new FakeEl('html'),
   querySelector: () => null,

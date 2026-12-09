@@ -13,6 +13,7 @@ import hitori from './hitori/index.js';
 import lightup from './lightup/index.js';
 import tents from './tents/index.js';
 import nurikabe from './nurikabe/index.js';
+import slitherlink from './slitherlink/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -26,3 +27,4 @@ registerGame(hitori);
 registerGame(lightup);
 registerGame(tents);
 registerGame(nurikabe);
+registerGame(slitherlink);

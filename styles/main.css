@@ -1569,3 +1569,23 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .nk-cell.err.sea { outline: 3px solid var(--error); outline-offset: -3px; }
 .nk-cell.hinted::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--surface); opacity: 0.8; }
 .board-wrap.solved .nk-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
+
+/* ---------- slitherlink ---------- */
+.sl-board { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 12px; background: var(--surface); border: 3px solid var(--line-strong); box-sizing: border-box; touch-action: manipulation; }
+.sl-svg { width: 100%; height: 100%; display: block; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sl-guide { stroke: var(--line); stroke-width: 0.03; stroke-dasharray: 0.06 0.08; }
+.sl-line { stroke: var(--ink); stroke-width: 0.12; stroke-linecap: round; opacity: 0; }
+.sl-edge.on .sl-line { opacity: 1; }
+.sl-cross { stroke: var(--ink-2); stroke-width: 0.05; stroke-linecap: round; fill: none; opacity: 0; }
+.sl-edge.x .sl-cross { opacity: 0.8; }
+.sl-edge.sel .sl-guide { stroke: var(--highlight); stroke-width: 0.12; stroke-dasharray: none; }
+.sl-edge.err .sl-line { stroke: var(--error); opacity: 1; }
+.sl-edge.err .sl-cross { stroke: var(--error); opacity: 1; }
+.sl-dot { fill: var(--ink-2); }
+.sl-dot.used { fill: var(--ink); }
+.sl-dot.bad { fill: var(--error); r: 0.14; }
+.sl-num { fill: var(--ink); font-family: var(--font); font-size: 0.55px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+.sl-num.done { opacity: 0.4; }
+.sl-num.over { fill: var(--error); }
+.board-wrap.solved .sl-line { animation: sweep 0.7s ease both; }
+.gi-loop { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
