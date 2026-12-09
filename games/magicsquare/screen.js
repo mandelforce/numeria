@@ -23,19 +23,19 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
   lines.push({ name: api.t('magicsquare.diag'), cells: Array.from({ length: n }, (_, k) => k * n + k) });
   lines.push({ name: api.t('magicsquare.anti'), cells: Array.from({ length: n }, (_, k) => k * n + (n - 1 - k)) });
 
-  const target_ = h('p', { class: 'ms-target' }, api.t('magicsquare.target', { sum: target }));
-  const board = h('div', { class: `ms-board${n > 3 ? ' big' : ''}`, role: 'grid', 'aria-label': api.t('magicsquare.boardLabel', { n, sum: target }), style: { '--n': n } });
+  const target_ = h('p', { class: 'mq-target' }, api.t('magicsquare.target', { sum: target }));
+  const board = h('div', { class: `mq-board${n > 3 ? ' big' : ''}`, role: 'grid', 'aria-label': api.t('magicsquare.boardLabel', { n, sum: target }), style: { '--n': n } });
   const cellEls = [];
   for (let i = 0; i < total; i++) {
     const r = Math.floor(i / n);
     const c = i % n;
-    const el = h('div', { class: 'ms-cell', role: 'gridcell', dataset: { i: String(i) }, style: { gridRow: String(r + 1), gridColumn: String(c + 1), '--d': `${(r + c) * 40}ms` } },
-      h('span', { class: 'ms-num' }));
+    const el = h('div', { class: 'mq-cell', role: 'gridcell', dataset: { i: String(i) }, style: { gridRow: String(r + 1), gridColumn: String(c + 1), '--d': `${(r + c) * 40}ms` } },
+      h('span', { class: 'mq-num' }));
     cellEls.push(el);
     board.append(el);
   }
   const badgeEls = lines.map((line, k) => {
-    const el = h('div', { class: 'ms-sum', 'aria-hidden': 'true' });
+    const el = h('div', { class: 'mq-sum', 'aria-hidden': 'true' });
     if (k < n) { el.style.gridRow = String(k + 1); el.style.gridColumn = String(n + 1); }
     else if (k < 2 * n) { el.style.gridRow = String(n + 1); el.style.gridColumn = String(k - n + 1); }
     else {
@@ -47,16 +47,16 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
     }
     return el;
   });
-  const corner = h('div', { class: 'ms-corner', style: { gridRow: String(n + 1), gridColumn: String(n + 1) } }, badgeEls[2 * n], badgeEls[2 * n + 1]);
+  const corner = h('div', { class: 'mq-corner', style: { gridRow: String(n + 1), gridColumn: String(n + 1) } }, badgeEls[2 * n], badgeEls[2 * n + 1]);
   badgeEls.slice(0, 2 * n).forEach((el) => board.append(el));
   board.append(corner);
   board.addEventListener('pointerdown', (e) => {
-    const cell = e.target.closest('.ms-cell');
+    const cell = e.target.closest('.mq-cell');
     if (!cell) return;
     e.preventDefault();
     select(Number(cell.dataset.i));
   });
-  boardEl.append(h('div', { class: 'ms-wrap' }, target_, board));
+  boardEl.append(h('div', { class: 'mq-wrap' }, target_, board));
 
   const eraseBtn = toolButton({ svg: ICONS.erase, label: api.t('tool.erase'), onClick: () => put(0) });
   toolsEl.append(eraseBtn);
@@ -166,7 +166,7 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
     const cur = state.cells[sel];
     for (let i = 0; i < total; i++) {
       const cell = state.cells[i];
-      let cls = 'ms-cell';
+      let cls = 'mq-cell';
       if (cell.fixed) cls += ' given';
       if (cell.locked) cls += ' hinted';
       if (i === sel) cls += ' sel';
@@ -184,7 +184,7 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
       const sum = vals.reduce((a, b) => a + b, 0);
       const el = badgeEls[k];
       const diag = k >= 2 * n;
-      const cls = `ms-sum${diag ? ' diag' : ''}${full && sum === target ? ' met' : ''}${full && sum !== target && s.autoCheck ? ' bad' : ''}${sum === 0 ? ' none' : ''}`;
+      const cls = `mq-sum${diag ? ' diag' : ''}${full && sum === target ? ' met' : ''}${full && sum !== target && s.autoCheck ? ' bad' : ''}${sum === 0 ? ' none' : ''}`;
       if (el.className !== cls) el.className = cls;
       const arrow = diag ? (k === 2 * n ? '↘ ' : '↗ ') : '';
       const text = `${arrow}${sum}`;
