@@ -95,7 +95,7 @@ function mount(game, level, settingsPatch = {}) {
 }
 
 // Games where a cell is marked by tapping, not by typing the answer: the cursor is not placed on a solution cell.
-const TAP_GAMES = new Set(['nonogram', 'hitori', 'lightup', 'tents', 'nurikabe', 'slitherlink', 'minesweeper', 'hashi', 'crosssums', 'findnum', 'hidato']);
+const TAP_GAMES = new Set(['nonogram', 'hitori', 'lightup', 'tents', 'nurikabe', 'slitherlink', 'minesweeper', 'hashi', 'crosssums', 'findnum', 'hidato', 'sujiko', 'kakurasu']);
 
 const key = (k) => ({ key: k, preventDefault() {}, target: null });
 

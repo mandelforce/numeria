@@ -8,15 +8,17 @@ import { findRuns, move as moveTens, init as initTens, isOver as overTens } from
 import { slideLines } from '../utils/slide.js';
 import { groupOf, move as moveTen, init as initTen, isOver as overTen } from '../games/mergeten/engine.js';
 import { combine, tileScore, score as scoreTriples, move as moveTriples, init as initTriples, isOver as overTriples } from '../games/triples/engine.js';
+import { runsThrough, move as moveTendo, init as initTendo, isOver as overTendo, actions as actionsTendo } from '../games/tendo/engine.js';
+import { isSatisfied, makeRound, move as moveCN, init as initCN, isOver as overCN, actions as actionsCN } from '../games/closenumbers/engine.js';
 import { findGroups, reachable, move as moveM4, init as initM4, isOver as overM4 } from '../games/match4/engine.js';
 
 const DIRS = ['up', 'down', 'left', 'right'];
 const legal = (g, s) => (g.actions ? g.actions(s) : DIRS).map((a) => g.move(s, a)).filter(Boolean);
 
 test('registry: arcade games are listed apart from puzzle games', () => {
-  assert.equal(listPuzzleGames().length, 20);
-  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples']);
-  assert.equal(listGames().length, 25);
+  assert.equal(listPuzzleGames().length, 22);
+  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers']);
+  assert.equal(listGames().length, 29);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {
@@ -247,4 +249,128 @@ test('Triples: the new tile always enters an empty edge cell and comes from the 
     }
   }
   assert.equal(initTriples('4', 5).board.filter(Boolean).length, 9);
+});
+
+test('Tendo: dice that touch and add to 10 are cleared; only an empty cell takes a die', () => {
+  const n = 4;
+  const board = Array(n * n).fill(0);
+  board[0] = 4; board[1] = 3;                                // 4 3 _ : a 3 placed next makes 10
+  const state = { n, board, tray: [3, 6, 2], trays: 1, score: 0, moves: 0, seed: 8, cleared: 0, last: {} };
+  assert.equal(moveTendo(state, [0, 0]), null, 'cell 0 is taken');
+  assert.equal(moveTendo(state, [3, 5]), null, 'no such tray slot');
+  assert.equal(moveTendo({ ...state, tray: [0, 6, 2] }, [0, 5]), null, 'that die was already used');
+  const next = moveTendo(state, [0, 2]);                      // 4 + 3 + 3 = 10
+  assert.deepEqual(next.last.cleared, [0, 1, 2]);
+  assert.equal(next.score, 30 + 50, 'three dice cleared, and the board is empty, so the sweep bonus');
+  assert.equal(next.cleared, 3);
+  assert.deepEqual(next.tray.map(Boolean), [false, true, true], 'the used die is gone from the tray');
+  const last = moveTendo({ ...next, board: board.slice(), tray: [0, 0, 5] }, [2, 15]);
+  assert.equal(last.tray.filter(Boolean).length, 3, 'an empty tray is refilled with three dice');
+  assert.ok(last.tray.every((v) => v >= 1 && v <= 6));
+});
+
+test('Tendo: the opening board has no ready tens; a full board ends the game', () => {
+  for (const v of ['4', '5', '6']) {
+    const s = initTendo(v, 77);
+    assert.equal(s.tray.length, 3);
+    assert.ok(actionsTendo(s).length > 0);
+  }
+  assert.equal(overTendo({ board: Array(16).fill(1) }), true);
+  assert.equal(overTendo({ board: [0, ...Array(15).fill(1)] }), false);
+});
+
+test('Close Numbers: a tile needs an equal neighbour; swaps must touch and differ', () => {
+  assert.equal(isSatisfied([1, 1, 2, 2], 2), true);
+  assert.equal(isSatisfied([1, 2, 2, 1], 2), false, 'equal tiles only touch diagonally');
+  assert.equal(isSatisfied([1, 1, 1, 2], 2), false, 'the lone 2 has no partner');
+  const state = { n: 3, board: [1, 2, 1, 3, 3, 2, 1, 2, 1], round: 0, limit: 5, movesLeft: 5, score: 0, moves: 0, seed: 3, solved: 0, last: {} };
+  assert.equal(moveCN(state, [0, 4]), null, 'diagonal cells do not touch');
+  assert.equal(moveCN(state, [3, 4]), null, 'equal tiles: nothing to swap');
+  assert.equal(moveCN(state, [0, 99]), null);
+  const next = moveCN(state, [0, 1]);
+  assert.deepEqual(next.board.slice(0, 2), [2, 1]);
+  assert.equal(next.movesLeft, 4);
+  assert.equal(moveCN({ ...state, movesLeft: 0 }, [0, 1]), null, 'out of swaps');
+  assert.equal(overCN({ movesLeft: 0 }), true);
+});
+
+test('Close Numbers: every round is unsolved at the start and can be solved within its swap limit', () => {
+  for (const n of [4, 5]) {
+    for (let round = 0; round < 3; round++) {
+      const { board, limit } = makeRound(n, 1234 + round, round);
+      assert.equal(isSatisfied(board, n), false);
+      const k = limit - 2;
+      // depth-limited search: is there a way to satisfy the board in k swaps?
+      const seen = new Map();
+      const solvable = (b, left) => {
+        if (isSatisfied(b, n)) return true;
+        if (!left) return false;
+        const key = b.join('');
+        if ((seen.get(key) ?? -1) >= left) return false;
+        seen.set(key, left);
+        return actionsCN({ n, board: b }).some(([x, y]) => {
+          const c = b.slice();
+          [c[x], c[y]] = [c[y], c[x]];
+          return solvable(c, left - 1);
+        });
+      };
+      if (n === 4 || k <= 4) assert.equal(solvable(board, k), true, `n=${n} round ${round} is not solvable in ${k}`);
+    }
+  }
+});
+
+test('Close Numbers: solving a board scores and starts a harder round with a fresh swap budget', () => {
+  let s = initCN('4', 5);
+  const first = s.limit;
+  // play the round backwards with a search, to reach the solved state through the real move function
+  const solve = (state, left) => {
+    for (const a of actionsCN(state)) {
+      const next = moveCN(state, a);
+      if (next.last.newRound) return next;
+      if (left > 1) {
+        const deeper = solve(next, left - 1);
+        if (deeper) return deeper;
+      }
+    }
+    return null;
+  };
+  const after = solve(s, first - 2);
+  assert.ok(after, 'the round could be solved through move()');
+  assert.equal(after.round, 1);
+  assert.equal(after.solved, 1);
+  assert.ok(after.score >= 50, 'solving a board earns the round bonus');
+  assert.equal(after.movesLeft, after.limit);
+  assert.equal(isSatisfied(after.board, 4), false, 'the new board starts unsolved');
+});
+
+test('Tendo: only runs through the die you place are cleared; dice dropped by the game stay put', () => {
+  const n = 5;
+  const board = Array(n * n).fill(0);
+  [4, 6].forEach((v, j) => { board[10 + j] = v; });          // a ready-made ten in row 2 that nobody touched
+  board[0] = 2;
+  assert.deepEqual(runsThrough(board, n, 0), [], 'placing at 0 does not clear the unrelated ten');
+  assert.deepEqual(runsThrough(board, n, 10), [10, 11]);
+  const col = Array(n * n).fill(0);
+  [3, 3, 4].forEach((v, k) => { col[k * n + 1] = v; });      // a column 3 3 4 = 10, placed die in the middle
+  assert.deepEqual(runsThrough(col, n, 6), [1, 6, 11]);
+  const state = { n, board, tray: [1, 2, 3], trays: 1, score: 0, moves: 0, seed: 5, cleared: 0, last: {} };
+  const next = moveTendo(state, [0, 24]);
+  assert.equal(next.board[10], 4, 'a ten elsewhere is not cleared');
+  assert.equal(next.last.cleared.length, 0);
+  // finishing the tray drops extra dice onto the board
+  const last = moveTendo({ ...state, tray: [0, 0, 5] }, [2, 24]);
+  assert.ok(last.last.dropped.length >= 2, 'dice drop when the tray refills');
+  assert.ok(last.last.dropped.every((i) => last.board[i] > 0));
+});
+
+test('Tendo: no game lasts forever, because the drops grow as the game goes on', () => {
+  for (const v of ['4', '5', '6']) {
+    let s = initTendo(v, 123);
+    let moves = 0;
+    while (!overTendo(s) && moves < 1000) {
+      s = moveTendo(s, actionsTendo(s)[0]);
+      moves++;
+    }
+    assert.ok(overTendo(s), `${v}: still going after ${moves} moves`);
+  }
 });

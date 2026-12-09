@@ -3,7 +3,7 @@
 import { h } from '../utils/dom.js';
 import { attachSwipe, ARROW_DIRS } from '../utils/swipe.js';
 
-// opts: { n, label, onDir(dir), onCell(index), tileKey(value) -> 1..12 colour step, tileText(value) -> string }
+// opts: { n, label, onDir(dir), onCell(index), tileKey(value) -> 1..12 colour step, tileText(value) -> string or node }
 export function createTileBoard({ n, label, onDir = null, onCell = null, tileKey, tileText = String }) {
   const el = h('div', { class: 'tile-board', role: 'group', 'aria-label': label, style: `--n:${n}` });
   const detach = onDir ? attachSwipe(el, onDir) : () => {};
@@ -17,16 +17,19 @@ export function createTileBoard({ n, label, onDir = null, onCell = null, tileKey
     });
   }
 
-  // spawn: a cell index or a list of them (they pop in); hit: cells that merged; selected: a ringed cell
-  function render(board, { spawn = -1, hit = [], selected = -1 } = {}) {
+  // spawn: a cell index or a list of them (they pop in); hit: cells that merged; selected: a ringed cell;
+  // marked: cells to show as "in place"
+  function render(board, { spawn = -1, hit = [], selected = -1, marked = [] } = {}) {
     const hitSet = new Set(hit);
+    const markedSet = new Set(marked);
     const spawnSet = new Set([].concat(spawn));
     el.replaceChildren(
       ...board.map((v, i) => {
         const text = v ? tileText(v) : '';
+        const isText = typeof text === 'string';
         const tile = v
           ? h('div', {
-              class: `tile${spawnSet.has(i) ? ' is-new' : ''}${hitSet.has(i) ? ' is-hit' : ''}${i === selected ? ' is-sel' : ''}${text.length > 3 ? ` digits-${Math.min(text.length, 5)}` : ''}`,
+              class: `tile${spawnSet.has(i) ? ' is-new' : ''}${hitSet.has(i) ? ' is-hit' : ''}${i === selected ? ' is-sel' : ''}${markedSet.has(i) ? ' is-ok' : ''}${isText && text.length > 3 ? ` digits-${Math.min(text.length, 5)}` : ''}`,
               'data-k': String(tileKey(v)),
             }, text)
           : null;
