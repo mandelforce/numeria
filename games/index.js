@@ -10,6 +10,7 @@ import binairo from './binairo/index.js';
 import futoshiki from './futoshiki/index.js';
 import kenken from './kenken/index.js';
 import hitori from './hitori/index.js';
+import lightup from './lightup/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -20,3 +21,4 @@ registerGame(binairo);
 registerGame(futoshiki);
 registerGame(kenken);
 registerGame(hitori);
+registerGame(lightup);

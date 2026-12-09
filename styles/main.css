@@ -1442,3 +1442,41 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .ht-cell.err.shaded { outline: 3px solid var(--error); outline-offset: -3px; }
 .ht-cell.hinted::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.55; }
 .board-wrap.solved .ht-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
+
+/* ---------- light up ---------- */
+.lu-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--line-strong);
+  touch-action: manipulation;
+}
+.lu-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.lu-cell.lit { background: var(--peer); }
+.lu-cell.sel { background: var(--highlight); }
+.lu-cell.black { background: var(--ink); cursor: default; }
+.lu-mark { color: var(--surface); font-size: clamp(1rem, 6vw, 1.5rem); font-weight: 800; }
+.lu-cell.black.done .lu-mark { opacity: 0.5; }
+.lu-cell.black.over .lu-mark { color: var(--error-soft); text-decoration: underline wavy; text-underline-offset: 3px; }
+.lu-cell.bulb::before { content: ""; width: 56%; height: 56%; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--surface); }
+.lu-cell.sel.bulb::before { background: var(--on-highlight); }
+.lu-cell.dot::before { content: ""; width: 22%; height: 22%; border-radius: 50%; background: var(--ink-2); opacity: 0.7; }
+.lu-cell.clash::before { outline: 3px solid var(--error); outline-offset: 2px; }
+.lu-cell.err:not(.sel) { background: var(--error-soft); }
+.lu-cell.hinted::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-2); opacity: 0.55; }
+.board-wrap.solved .lu-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }

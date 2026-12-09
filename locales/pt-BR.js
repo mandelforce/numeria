@@ -196,6 +196,8 @@ export default {
   'hint.bn.balance': 'O {other} já ocupa todas as suas posições nesta {unit}, então linha {r}, coluna {c} é {color}.',
   'hint.ht.logic': 'Com as células que você marcou, linha {r}, coluna {c} ({num}) precisa ser pintada: deixá-la livre quebraria uma regra.',
   'hint.ht.other': 'Esta exige lógica mais profunda. Pinte linha {r}, coluna {c} ({num}).',
+  'hint.lu.logic': 'Com o que você colocou, linha {r}, coluna {c} precisa de uma lâmpada: é a única forma de iluminar uma célula ou completar um número.',
+  'hint.lu.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} recebe uma lâmpada.',
   'hint.bn.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} é {color}.',
   'hint.kk.last': 'É a última célula vazia da sua sequência, então vale a soma {sum} menos os outros dígitos: {d}.',
   'hint.kk.runs': 'As duas sequências desta célula juntas permitem só o {d}.',

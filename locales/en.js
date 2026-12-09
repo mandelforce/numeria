@@ -196,6 +196,8 @@ export default {
   'hint.bn.balance': 'All the {other} places in this {unit} are already taken, so row {r}, column {c} is {color}.',
   'hint.ht.logic': 'Given the cells you have marked, row {r}, column {c} ({num}) has to be shaded: leaving it plain would break a rule.',
   'hint.ht.other': 'This one needs deeper logic. Shade row {r}, column {c} ({num}).',
+  'hint.lu.logic': 'Given what you have placed, row {r}, column {c} needs a bulb: it is the only way left to light a cell or meet a number.',
+  'hint.lu.other': 'This one needs deeper logic. Row {r}, column {c} gets a bulb.',
   'hint.bn.other': 'This one needs deeper logic. Row {r}, column {c} is {color}.',
   'hint.kk.last': 'It is the last empty cell in its run, so it is the run sum {sum} minus the other digits: {d}.',
   'hint.kk.runs': 'Its two runs together allow only {d} in this cell.',
