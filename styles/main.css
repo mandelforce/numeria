@@ -1106,8 +1106,10 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important; /* the solve sweep staggers cells with delays */
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
   }
 }
 

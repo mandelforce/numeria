@@ -168,3 +168,19 @@ test('daily: wins are remembered per day, and a longer streak is flagged as a ne
   assert.equal(getSolvedDays().total, 5);
   Store.remove('daily');
 });
+
+test('daily streak survives the clock going back, and a day counts once', () => {
+  Store.remove('daily');
+  recordDailyWin('2026-12-09', '2026-12-09');
+  recordDailyWin('2026-12-10', '2026-12-10');
+  // the clock goes back a day: the streak is kept, not reset
+  assert.equal(getStreak('2026-12-09').current, 2);
+  // yesterday's daily was already solved: no double count
+  assert.equal(recordDailyWin('2026-12-09', '2026-12-09').current, 2);
+  // an earlier unsolved day solved now is marked but does not move the streak
+  recordDailyWin('2026-12-05', '2026-12-05');
+  assert.equal(getStreak('2026-12-10').current, 2);
+  assert.equal(getStreak('2026-12-05').doneToday, true);
+  // back to the right date, the next day continues the streak
+  assert.equal(recordDailyWin('2026-12-11', '2026-12-11').current, 3);
+});

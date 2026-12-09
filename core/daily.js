@@ -44,14 +44,21 @@ const MAX_DAYS = 800; // about two years of history
 
 export function getStreak(today = dateKey()) {
   const data = { ...EMPTY(), ...Store.get('daily', {}) };
-  const alive = data.last === today || data.last === shiftKey(today, -1);
-  return { current: alive ? data.current : 0, best: data.best, doneToday: data.last === today };
+  // last can be after today when the clock went back (travel west, a changed clock): keep the streak.
+  const alive = !!data.last && data.last >= shiftKey(today, -1);
+  return { current: alive ? data.current : 0, best: data.best, doneToday: data.last === today || !!data.days?.[today] };
 }
 
 // Returns the streak plus newBest: true when this win set a longer streak than ever before (and it is 2 or more).
 export function recordDailyWin(key = dateKey(), today = dateKey()) {
   const data = { ...EMPTY(), ...Store.get('daily', {}) };
-  if (data.last === key) return { ...getStreak(today), newBest: false };
+  if (data.last === key || data.days?.[key]) return { ...getStreak(today), newBest: false };
+  if (data.last && key < data.last) {
+    // An earlier day solved after a later one (the clock went back): mark it, the streak stays.
+    data.days = { ...(data.days || {}), [key]: 1 };
+    Store.set('daily', data);
+    return { ...getStreak(today), newBest: false };
+  }
   const oldBest = data.best;
   data.current = data.last === shiftKey(key, -1) ? data.current + 1 : 1;
   data.best = Math.max(data.best, data.current);
