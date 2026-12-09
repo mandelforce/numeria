@@ -2,7 +2,7 @@
 // When you change any file, bump CACHE_VERSION (and APP_VERSION in core/version.js).
 // Every file the app loads must be listed in ASSETS.
 
-const CACHE_VERSION = 'numeria-v1.8.0';
+const CACHE_VERSION = 'numeria-v1.9.0';
 
 const ASSETS = [
   './',
@@ -92,6 +92,19 @@ const ASSETS = [
   './games/minesweeper/solver.js',
   './games/minesweeper/generator.js',
   './games/minesweeper/screen.js',
+  './games/suguru/index.js',
+  './games/suguru/solver.js',
+  './games/suguru/generator.js',
+  './games/suguru/screen.js',
+  './games/suguru/explain.js',
+  './games/hashi/index.js',
+  './games/hashi/solver.js',
+  './games/hashi/generator.js',
+  './games/hashi/screen.js',
+  './games/fillomino/index.js',
+  './games/fillomino/solver.js',
+  './games/fillomino/generator.js',
+  './games/fillomino/screen.js',
   './games/binairo/index.js',
   './games/binairo/solver.js',
   './games/binairo/generator.js',
