@@ -4,6 +4,7 @@ import { buildLinks, propagate, initialDomains } from './solver.js';
 // State cells are the possible bridges (links): { v: 0 | 1 | 2 bridges, locked?: from hint }
 // puzzle.islands: [[row, col, number]], puzzle.links: [[a, b]] island index pairs, puzzle.solution[l] = bridges.
 // Tap an island, then a facing island to cycle 0 -> 1 -> 2 -> 0 bridges. Tapping a bridge cycles it too.
+// Keyboard: the arrows move between islands, Shift + arrow cycles the bridge on that side of the selected island.
 
 const SVG = 'http://www.w3.org/2000/svg';
 const el = (name, attrs = {}) => {
@@ -152,7 +153,53 @@ export function HashiScreen({ puzzle, savedState, api, boardEl }) {
     return true;
   }
 
-  function onKey() {
+  // The island to go to from island i in direction (dr, dc): the one a bridge would reach, else the nearest that way.
+  function islandToward(i, dr, dc) {
+    const [r0, c0] = islands[i];
+    for (const l of at[i]) {
+      const j = links[l][0] === i ? links[l][1] : links[l][0];
+      if (Math.sign(islands[j][0] - r0) === dr && Math.sign(islands[j][1] - c0) === dc) return { j, l };
+    }
+    let best = -1;
+    let bestScore = Infinity;
+    islands.forEach(([r, c], j) => {
+      const along = (r - r0) * dr + (c - c0) * dc;
+      if (along <= 0) return;
+      const score = along + 2 * Math.abs(dr ? c - c0 : r - r0);
+      if (score < bestScore) { bestScore = score; best = j; }
+    });
+    return best < 0 ? null : { j: best, l: -1 };
+  }
+
+  function onKey(e) {
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    const k = e.key;
+    if (moves[k]) {
+      if (sel < 0) {
+        sel = 0;
+        api.haptic('select');
+        render();
+        return true;
+      }
+      const to = islandToward(sel, ...moves[k]);
+      if (!to) return true;
+      if (e.shiftKey) {
+        if (to.l >= 0) cycle(to.l);
+        else api.haptic('error');
+        return true;
+      }
+      sel = to.j;
+      api.haptic('select');
+      render();
+      return true;
+    }
+    if (k === ' ' || k === 'Enter') {
+      // like a tap on the island: select it, or clear the selection
+      sel = sel < 0 ? 0 : -1;
+      api.haptic('select');
+      render();
+      return true;
+    }
     return false;
   }
 

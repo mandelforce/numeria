@@ -1589,6 +1589,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .sl-edge.err .sl-cross { stroke: var(--error); opacity: 1; }
 .sl-dot { fill: var(--ink-2); }
 .sl-dot.used { fill: var(--ink); }
+.sl-dot.cur { fill: var(--highlight); stroke: var(--highlight); stroke-width: 0.14; } /* keyboard cursor on a dot */
 .sl-dot.bad { fill: var(--error); r: 0.14; }
 .sl-num { fill: var(--ink); font-family: var(--font); font-size: 0.55px; font-weight: 800; text-anchor: middle; pointer-events: none; }
 .sl-num.done { opacity: 0.4; }

@@ -79,8 +79,17 @@ export function FindNumScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
 
   const isSolved = () => found() === total;
 
-  // A tap game: nothing to type.
-  const onKey = () => false;
+  // Keyboard: the arrows move focus over the cells; Enter or Space taps the focused one (a button click).
+  function onKey(e) {
+    const moves = { ArrowUp: -SIDE, ArrowDown: SIDE, ArrowLeft: -1, ArrowRight: 1 };
+    if (!(e.key in moves)) return false;
+    const at = cellEls.indexOf(document.activeElement);
+    let j = at < 0 ? 0 : at + moves[e.key];
+    if (at >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && Math.floor(j / SIDE) !== Math.floor(at / SIDE)) j = at;
+    if (j < 0 || j >= PAGE) j = at;
+    cellEls[j].focus();
+    return true;
+  }
 
   function render() {
     const start = pageStart();
