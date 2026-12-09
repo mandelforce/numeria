@@ -24,7 +24,8 @@
 
 import { h, icon, formatTime } from '../utils/dom.js';
 import { t } from '../core/i18n.js';
-import { getGame, gameName } from '../core/registry.js';
+import { getGame, gameName, isArcade } from '../core/registry.js';
+import { ArcadePlayScreen } from './arcade.js';
 import { LEVELS, MAX_HINTS, isUnlocked, recordStart, recordWin } from '../core/progress.js';
 import { loadSession, saveSession, clearSession, newSession } from '../core/session.js';
 import { getSettings, onSettingsChange } from '../core/settings.js';
@@ -46,6 +47,7 @@ export function PlayScreen(root, { id, level, seed: seedText }) {
     navigate('', { replace: true });
     return;
   }
+  if (isArcade(game)) return ArcadePlayScreen(root, { id, level });
 
   const screen = h('main', { class: 'screen play' });
   root.append(screen);

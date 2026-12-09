@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../games/index.js';
-import { listGames, getGame } from '../core/registry.js';
+import { listPuzzleGames as listGames, getGame } from '../core/registry.js';
 import {
   dateKey, dailySeed, dailyGameId, getStreak, recordDailyWin,
   parseSeedParam, seedParam, parseShare, shareCode,

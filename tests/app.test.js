@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import '../games/index.js';
-import { listGames } from '../core/registry.js';
+import { listPuzzleGames as listGames } from '../core/registry.js';
 
 const LEVELS = ['easy', 'medium', 'hard', 'expert'];
 

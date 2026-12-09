@@ -9,15 +9,28 @@
 //   solve(puzzle) -> solution | null
 //   GameScreen(ctx) -> controller        see screens/play.js for the contract
 // }
+//
+// Arcade games (endless, score-based, e.g. 2048) set kind: 'arcade' and have no generatePuzzle or solve:
+// {
+//   id, name, icon, strings, kind: 'arcade',
+//   variants: ['4', '5', '6'],          board choices; labels come from '<id>.variant.<v>'
+//   init(variant, seed) -> state        JSON-safe; the seed fixes every random spawn
+//   move(state, action) -> state|null   pure; null when the action changes nothing
+//   isOver(state) -> boolean
+//   score(state) -> number              extra(state) -> number (e.g. biggest tile), label '<id>.extra'
+//   GameView({ boardEl, api, act, variant }) -> { render(state), onKey(e), destroy() }
+// }
+// See screens/arcade.js for the shell that runs them.
 // To add a game: create /games/<name>/index.js and add one line to /games/index.js.
 
 import { addStrings, t, has } from './i18n.js';
 
 const games = new Map();
 const REQUIRED = ['id', 'name', 'icon', 'generatePuzzle', 'solve', 'GameScreen'];
+const REQUIRED_ARCADE = ['id', 'name', 'icon', 'variants', 'init', 'move', 'isOver', 'score', 'GameView'];
 
 export function registerGame(mod) {
-  const missing = REQUIRED.filter((key) => mod[key] === undefined);
+  const missing = (mod.kind === 'arcade' ? REQUIRED_ARCADE : REQUIRED).filter((key) => mod[key] === undefined);
   if (missing.length) {
     throw new Error(`Game module "${mod.id || '?'}" is missing: ${missing.join(', ')}`);
   }
@@ -33,6 +46,17 @@ export function getGame(id) {
 
 export function listGames() {
   return [...games.values()];
+}
+
+export const isArcade = (game) => !!game && game.kind === 'arcade';
+
+// Games with levels, hints and one solution: used for the daily puzzle, achievements and share codes.
+export function listPuzzleGames() {
+  return listGames().filter((g) => !isArcade(g));
+}
+
+export function listArcadeGames() {
+  return listGames().filter(isArcade);
 }
 
 export function gameName(game) {

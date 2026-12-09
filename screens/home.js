@@ -1,6 +1,7 @@
 import { h, icon } from '../utils/dom.js';
 import { t } from '../core/i18n.js';
-import { listGames, getGame, gameName } from '../core/registry.js';
+import { listGames, getGame, gameName, isArcade } from '../core/registry.js';
+import { getArcadeBest } from '../core/arcade.js';
 import { LEVELS, getLevelStats, isUnlocked } from '../core/progress.js';
 import { loadSession, clearSession } from '../core/session.js';
 import { DAILY_LEVEL, dateKey, dailyGameId, getStreak, parseShare } from '../core/daily.js';
@@ -145,7 +146,10 @@ export function HomeScreen(root) {
     const session = loadSession(game.id);
     const solvedLevels = LEVELS.filter((lvl) => getLevelStats(game.id, lvl).won > 0).length;
 
-    const pips = h(
+    const arcadeBest = isArcade(game) ? getArcadeBest(game.id) : 0;
+    const pips = isArcade(game)
+      ? h('span', { class: 'arcade-best' }, arcadeBest ? t('home.bestScore', { n: arcadeBest }) : t('home.arcade'))
+      : h(
       'span',
       { class: 'pips', role: 'img', 'aria-label': t('home.levelsSolved', { n: solvedLevels }) },
       LEVELS.map((lvl) => {
