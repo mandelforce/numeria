@@ -2225,3 +2225,66 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .ar-btn:disabled { opacity: 0.45; }
 .ar-skip { color: var(--error); }
 .ar-note { margin: 0; min-height: 1.25em; color: var(--error); font-size: 0.875rem; font-weight: 700; text-align: center; }
+
+/* ---------- equation guess ---------- */
+.eq-wrap {
+  --gap: 5px;
+  --key-h: 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(var(--board-w), 420px);
+  height: var(--board-h);
+  margin: 0 auto;
+}
+.eq-rows {
+  --cell: min(calc((100% - (var(--len) - 1) * var(--gap)) / var(--len)), 44px);
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap);
+  align-items: center;
+}
+.eq-row { display: flex; gap: var(--gap); width: 100%; justify-content: center; }
+.eq-cell {
+  flex: 1 1 0;
+  max-width: 44px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: clamp(0.875rem, 4.6vw, 1.5rem);
+  font-weight: 800;
+}
+.eq-cell.filled { border-color: var(--ink-2); }
+.eq-cell.cursor { border-color: var(--highlight); box-shadow: inset 0 0 0 2px var(--highlight); }
+.eq-cell.m-g, .eq-key.m-g { background: var(--success); border-color: var(--success); color: var(--paper); }
+.eq-cell.m-y, .eq-key.m-y { background: var(--highlight); border-color: var(--highlight); color: var(--on-highlight); border-style: dashed; }
+.eq-cell.m-x, .eq-key.m-x { background: var(--surface-2); border-color: var(--line); color: var(--ink-2); }
+.eq-note { margin: 0; min-height: 0; }
+.eq-keypad { flex: none; display: flex; flex-direction: column; gap: 6px; }
+.eq-krow { display: flex; gap: 6px; }
+.eq-key {
+  flex: 1;
+  min-height: var(--key-h);
+  min-width: 0;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.eq-key.op { background: var(--surface-2); }
+.eq-key:active { background: var(--highlight); color: var(--on-highlight); }
+.eq-wide { flex: 1; }
+.eq-enter { flex: 2; background: var(--ink); color: var(--paper); border-color: var(--ink); font-size: 1rem; }

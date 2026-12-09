@@ -19,8 +19,8 @@ const legal = (g, s) => (g.actions ? g.actions(s) : DIRS).map((a) => g.move(s, a
 
 test('registry: arcade games are listed apart from puzzle games', () => {
   assert.equal(listPuzzleGames().length, 23);
-  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers', 'numbermatch', 'dropnumber', 'game24', 'countdown']);
-  assert.equal(listGames().length, 34);
+  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers', 'numbermatch', 'dropnumber', 'game24', 'countdown', 'slidepuzzle', 'equation']);
+  assert.equal(listGames().length, 36);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {
@@ -521,4 +521,139 @@ test('Drop the Number: no game lasts forever', () => {
     }
     assert.ok(overDN(s), `${v} columns: still going after ${k} drops`);
   }
+});
+
+import { goalFor, distance, isSolved as slideSolved, init as initSlide, move as moveSlide, score as scoreSlide, actions as actionsSlide } from '../games/slidepuzzle/engine.js';
+import { validEquation, evalSide, mark, makeSecret, init as initEq, move as moveEq, isOver as overEq, MAX_GUESSES } from '../games/equation/engine.js';
+
+test('Slide Puzzle: distance counts how far every tile is from home; the goal has the gap last', () => {
+  assert.deepEqual(goalFor(3), [1, 2, 3, 4, 5, 6, 7, 8, 0]);
+  assert.equal(distance(goalFor(4), 4), 0);
+  assert.equal(distance([1, 2, 3, 4, 5, 6, 0, 7, 8], 3), 2, 'tiles 7 and 8 are one step from home each');
+  assert.equal(slideSolved(goalFor(5)), true);
+  assert.equal(slideSolved([2, 1, 3, 4, 5, 6, 7, 8, 0]), false);
+});
+
+test('Slide Puzzle: tapping slides a tile, or a whole line of tiles, into the gap; other taps do nothing', () => {
+  const s = { n: 3, board: [1, 2, 3, 4, 0, 5, 7, 8, 6], moves: 0, seed: 1, lb: 4, last: {} };
+  const a = moveSlide(s, 5);                 // the 5 right of the gap slides left
+  assert.deepEqual(a.board, [1, 2, 3, 4, 5, 0, 7, 8, 6]);
+  assert.equal(a.moves, 1);
+  const b = moveSlide({ ...s, board: [1, 2, 3, 0, 4, 5, 7, 8, 6] }, 5); // two tiles slide at once: 5 and 4 move left
+  assert.deepEqual(b.board, [1, 2, 3, 4, 5, 0, 7, 8, 6]);
+  assert.equal(b.moves, 2, 'each tile that moves counts');
+  assert.equal(moveSlide(s, 0), null, 'a corner, not in the gap row or column');
+  assert.equal(moveSlide(s, 4), null, 'the gap itself');
+  assert.equal(moveSlide(s, 20), null);
+  const col = moveSlide({ ...s, board: [1, 0, 3, 4, 2, 5, 7, 8, 6] }, 7); // column slide: 2 and 8 move up
+  assert.deepEqual(col.board, [1, 2, 3, 4, 8, 5, 7, 0, 6]);
+  assert.equal(col.moves, 2);
+  assert.deepEqual(actionsSlide(s).sort(), [1, 3, 5, 7]);
+});
+
+test('Slide Puzzle: every scramble can be solved with real moves, and the score is the efficiency against the minimum', () => {
+  for (const v of ['3', '4', '5']) {
+    const s = initSlide(v, 21);
+    assert.equal(s.board.length, Number(v) ** 2);
+    assert.equal(slideSolved(s.board), false);
+    assert.equal(s.lb, distance(s.board, s.n));
+    assert.deepEqual(initSlide(v, 21), s, 'same seed, same scramble');
+  }
+  // breadth-first search over the 3x3 scrambles: a solution exists and is at least as long as the minimum distance
+  for (const seed of [3, 17, 99]) {
+    const start = initSlide('3', seed);
+    const key = (b) => b.join('');
+    const prev = new Map([[key(start.board), null]]);
+    let frontier = [start];
+    let solution = null;
+    while (frontier.length && !solution) {
+      const next = [];
+      for (const st of frontier) {
+        for (const i of actionsSlide(st)) {
+          const blank = st.board.indexOf(0);
+          if (Math.abs(i - blank) !== 1 && Math.abs(i - blank) !== 3) continue; // single-tile moves only
+          const t = moveSlide(st, i);
+          const k = key(t.board);
+          if (prev.has(k)) continue;
+          prev.set(k, { from: key(st.board), tile: i });
+          if (slideSolved(t.board)) { solution = k; break; }
+          next.push(t);
+        }
+        if (solution) break;
+      }
+      frontier = next;
+    }
+    assert.ok(solution, `seed ${seed}: the scramble is solvable`);
+    const path = [];
+    for (let k = solution; prev.get(k); k = prev.get(k).from) path.push(prev.get(k).tile);
+    path.reverse();
+    assert.ok(path.length >= start.lb, 'no solution beats the distance bound');
+    let state = start;
+    for (const tile of path) state = moveSlide(state, tile);
+    assert.equal(slideSolved(state.board), true, 'replaying the path through move() solves it');
+    assert.equal(state.moves, path.length);
+    assert.equal(scoreSlide(state), Math.round(1000 * Math.min(1, start.lb / path.length)));
+  }
+  assert.equal(scoreSlide(initSlide('4', 5)), 0, 'an unsolved board scores nothing');
+});
+
+test('Equation Guess: only true equations of the right length are valid guesses', () => {
+  for (const ok of ['12+34=46', '9*7=63', '1+2*3=7', '8/2+1=5', '100-1=99', '21/3=7']) assert.equal(validEquation(ok, ok.length), true, ok);
+  for (const bad of ['1+2*3=9', '6/4=1.5', '01+2=3', '1+2=03', '8/0=0', '1++2=3', '12=12=12', '+1+2=3', '1+2=', '1+2=3+0', '5-9=-4']) assert.equal(validEquation(bad, bad.length), false, bad);
+  assert.equal(validEquation('12+34=46', 7), false, 'wrong length');
+  assert.equal(validEquation(12, 2), false);
+  const half = evalSide('1/2+1/2');
+  assert.deepEqual(half, [1, 1], 'exact fractions: 1/2 + 1/2 is exactly 1');
+});
+
+test('Equation Guess: feedback counts each character once, like Wordle', () => {
+  assert.equal(mark('12+34=46', '12+34=46'), 'gggggggg');
+  assert.equal(mark('11+22=33', '21+12=33'), 'yggygggg');
+  assert.equal(mark('9*7=63', '7*9=63'), 'ygyggg');
+  assert.equal(mark('12+34=46', '56-78=09').length, 8, 'unrelated guesses still get full feedback');
+  assert.equal(mark('1+1=2', '1+2=3').length, 5);
+  assert.ok([...mark('22+3=25', '2+22=24')].filter((m) => m === 'y').length <= 2, 'a character is not marked more often than it occurs');
+});
+
+test('Equation Guess: every generated secret is a valid equation of the right length', () => {
+  for (const len of [6, 8, 10]) {
+    for (let index = 0; index < 25; index++) {
+      const secret = makeSecret(len, 1234, index, index % 6);
+      assert.equal(secret.length, len);
+      assert.ok(validEquation(secret, len), `${secret} is not a true equation`);
+    }
+    assert.equal(makeSecret(len, 5, 3, 2), makeSecret(len, 5, 3, 2), 'same seed, same equation');
+  }
+});
+
+test('Equation Guess: solving scores more for fewer tries; six misses cost a life; three lives end the game', () => {
+  const s = initEq('8', 40);
+  assert.equal(s.lives, 3);
+  assert.equal(moveEq(s, '1+1=3'), null, 'not a true equation, no guess used');
+  assert.equal(moveEq(s, '1+1=2'), null, 'wrong length');
+  const win = moveEq(s, s.secret);
+  assert.equal(win.last.kind, 'solved');
+  assert.equal(win.solved, 1);
+  assert.equal(win.score, 100 + 25 * (MAX_GUESSES - 1), 'solved on the first try');
+  assert.equal(win.guesses.length, 0, 'a new round starts');
+  assert.notEqual(win.secret, s.secret);
+  // a wrong but valid guess is recorded with its marks
+  const other = ['12+34=46', '9*8-2=70', '7*7-1=48', '6+6+6=18'].find((t) => t.length === 8 && t !== s.secret && validEquation(t, 8));
+  const one = moveEq(s, other);
+  assert.equal(one.guesses.length, 1);
+  assert.equal(one.guesses[0].marks.length, 8);
+  assert.equal(one.last.kind, 'guess');
+  // miss six times: life lost, the answer is revealed, new round
+  let t = s;
+  for (let k = 0; k < MAX_GUESSES; k++) t = moveEq(t, other);
+  assert.equal(t.lives, 2);
+  assert.equal(t.last.kind, 'failed');
+  assert.equal(t.last.answer, s.secret);
+  assert.equal(t.guesses.length, 0);
+  // run out of lives
+  let g = s;
+  for (let life = 0; life < 3; life++) for (let k = 0; k < MAX_GUESSES; k++) g = moveEq(g, g.secret === other ? '6+6+6=18' : other);
+  assert.equal(overEq(g), true);
+  assert.equal(moveEq(g, g.secret), null, 'no guesses after the game is over');
+  assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
 });

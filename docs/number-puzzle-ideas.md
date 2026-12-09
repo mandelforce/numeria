@@ -13,7 +13,7 @@ The owner decided Numeria can include endless and score-based games such as 2048
 - `CLAUDE.md` says every puzzle has exactly one solution. That line, and the home tagline ("always one solution"), would need rewording.
 - Seeded randomness keeps the daily puzzle working: the daily seed fixes the spawn sequence, so everyone plays the same game that day.
 
-**Status: built.** The arcade shell (`screens/arcade.js`), 2048 (`games/merge/`) and Tens (`games/tens/`) are in the app. Threes, Merge Ten, Match 4, Close Numbers and Tendo can now reuse the shell; Hidato, Cross Sums and Find the Number are built too. Merge Ten and Match 4 are built on the arcade shell as well. Triples (the Threes-style slider, renamed because Threes! is a trademark) is built too. Sujiko and Kakurasu are built on the puzzle shell. Tendo (dice, with rising pressure so games end) and Close Numbers (rounds with a swap budget, each built backwards from a solved board so it is always solvable) are built on the arcade shell. Nonogram Pictures is built too (41 hand-made pixel pictures that reveal in colour, with a collection), so everything on the original shortlist is done. Number Match (Ten Pair), the most-rated number game found in a later search, is built as an arcade game too, and so are Drop the Number (drop-and-merge), the 24 Game and Countdown (reach a target from a set of numbers; every round is proven solvable, and Skip shows a solution).
+**Status: built.** The arcade shell (`screens/arcade.js`), 2048 (`games/merge/`) and Tens (`games/tens/`) are in the app. Threes, Merge Ten, Match 4, Close Numbers and Tendo can now reuse the shell; Hidato, Cross Sums and Find the Number are built too. Merge Ten and Match 4 are built on the arcade shell as well. Triples (the Threes-style slider, renamed because Threes! is a trademark) is built too. Sujiko and Kakurasu are built on the puzzle shell. Tendo (dice, with rising pressure so games end) and Close Numbers (rounds with a swap budget, each built backwards from a solved board so it is always solvable) are built on the arcade shell. Nonogram Pictures is built too (41 hand-made pixel pictures that reveal in colour, with a collection), so everything on the original shortlist is done. Number Match (Ten Pair), the most-rated number game found in a later search, is built as an arcade game too, and so are Drop the Number (drop-and-merge), the 24 Game Countdown (reach a target from a set of numbers; every round is proven solvable, and Skip shows a solution).
 
 ### Revised top 5 (replaces the order below)
 
@@ -171,3 +171,7 @@ Why this order: 1 to 4 need no change to the shell. 5 is the first game that str
 - [Hidato (Wikipedia)](https://Www.wikipedia.org/wiki/Hidato), [Puzzle Genius Hidato](https://puzzlegenius.org/hidato/)
 - [Sujiko (Wikipedia)](https://en.wikipedia.org/wiki/Sujiko), [Cross sum (Wikipedia)](https://www.wikipedia.org/wiki/Cross_sum)
 - [Types of number puzzles](https://www.sudokuonline.io/tips/types-of-number-puzzles)
+
+## Later additions
+
+Slide Puzzle (the 15-puzzle; a scramble of the finished board, scored by moves against the minimum) and Equation Guess (a Nerdle-style hidden equation, six guesses, three lives) were suggested as the next best fits and are built as arcade games. Still unbuilt: Dominosa, Number Link, Sudoku variants (Mini, Jigsaw, Diagonal), Bulls and Cows.
