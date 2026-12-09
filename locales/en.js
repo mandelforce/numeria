@@ -138,7 +138,7 @@ export default {
   'settings.unlockAll': 'Unlock all levels',
   'settings.unlockAllDesc': 'Skip progressive unlocking',
   'settings.reset': 'Reset statistics and progress',
-  'settings.resetConfirm': 'This deletes all statistics, unlocked levels and saved games. It cannot be undone.',
+  'settings.resetConfirm': 'This deletes all statistics, unlocked levels, saved games and the picture collection. Your daily streak is kept. It cannot be undone.',
   'settings.resetDone': 'Statistics and progress were reset.',
   'settings.about': 'About',
   'settings.version': 'Version {v}',

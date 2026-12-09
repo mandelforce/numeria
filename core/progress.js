@@ -74,9 +74,11 @@ export function recordWin(gameId, level, { ms, mistakes, hints, autoCheck = true
   return { stats, isBest, unlocked };
 }
 
+// Keeps the daily streak and its calendar on purpose; the picture collection goes with the statistics.
 export function resetProgress() {
   Store.remove('progress');
   Store.remove('arcade');
+  Store.remove('gallery');
   for (const key of Store.keys()) {
     if (key.startsWith('session:')) Store.remove(key);
   }

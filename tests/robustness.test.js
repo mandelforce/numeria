@@ -62,3 +62,15 @@ test('clearRedo drops redo moves but keeps undo', () => {
   assert.equal(h.canRedo, false);
   assert.equal(h.canUndo, true);
 });
+
+test('reset clears statistics, saved games and the picture collection, but keeps the daily streak', async () => {
+  const { resetProgress } = await import('../core/progress.js');
+  Store.set('progress', { sudoku: { easy: { won: 3 } } });
+  Store.set('arcade', { merge: { 4: { best: 10 } } });
+  Store.set('gallery', { nonopic: ['cat'] });
+  Store.set('session:sudoku', { v: 1 });
+  Store.set('daily', { last: '2026-12-09', current: 4, best: 6, days: { '2026-12-09': 1 } });
+  resetProgress();
+  for (const key of ['progress', 'arcade', 'gallery', 'session:sudoku']) assert.equal(Store.keys().includes(key), false, key);
+  assert.equal(Store.get('daily', {}).current, 4);
+});

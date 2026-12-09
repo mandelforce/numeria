@@ -138,7 +138,7 @@ export default {
   'settings.unlockAll': 'Desbloquear todos os níveis',
   'settings.unlockAllDesc': 'Ignora o desbloqueio progressivo',
   'settings.reset': 'Zerar estatísticas e progresso',
-  'settings.resetConfirm': 'Isso apaga todas as estatísticas, níveis desbloqueados e jogos salvos. Não é possível desfazer.',
+  'settings.resetConfirm': 'Isso apaga todas as estatísticas, níveis desbloqueados, jogos salvos e a coleção de imagens. Sua sequência diária é mantida. Não é possível desfazer.',
   'settings.resetDone': 'Estatísticas e progresso foram zerados.',
   'settings.about': 'Sobre',
   'settings.version': 'Versão {v}',
