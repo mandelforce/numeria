@@ -153,6 +153,18 @@ export function NumberLinkScreen({ puzzle, savedState, api, boardEl }) {
       return render();
     }
     const onPath = new Set(path);
+    // A path can be drawn from both ends to meet in the middle: unless this drag reached the
+    // other end, keep the cells already chained to it.
+    const keep = new Set();
+    let other = -1;
+    for (let i = 0; i < total && other < 0; i++) if (i !== path[0] && isEnd(i) && state.cells[i].c === color) other = i;
+    if (other >= 0 && path[path.length - 1] !== other) {
+      const queue = [other];
+      keep.add(other);
+      for (let k = 0; k < queue.length; k++) {
+        for (const j of nbrs(queue[k])) if (!keep.has(j) && !onPath.has(j) && state.cells[j].c === color) { keep.add(j); queue.push(j); }
+      }
+    }
     const patches = [];
     let mistake = false;
     for (let i = 0; i < total; i++) {
@@ -163,7 +175,7 @@ export function NumberLinkScreen({ puzzle, savedState, api, boardEl }) {
           patches.push({ i, before: cell, after: { c: color } });
           if (solution[i] !== color) mistake = true;
         }
-      } else if (cell.c === color) patches.push({ i, before: cell, after: { c: 0 } });
+      } else if (cell.c === color && !keep.has(i)) patches.push({ i, before: cell, after: { c: 0 } });
     }
     if (patches.length) api.commit(patches, { mistake });
     else render();
