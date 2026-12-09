@@ -100,6 +100,8 @@ export function HomeScreen(root) {
       class: `daily-card ${streak.doneToday ? 'is-done' : ''}`,
       onClick: () => {
         haptic('tap');
+        // The screen may have stayed open past midnight: show the new day's puzzle instead.
+        if (dateKey() !== today) return navigate('', { replace: true });
         if (streak.doneToday) return toast(t('daily.done'));
         openFixed(dailyId, DAILY_LEVEL, `d-${today}`, today);
       },
@@ -205,4 +207,15 @@ export function HomeScreen(root) {
   renderFavorites();
   screen.append(header, daily, favSection, list, codeBtn);
   root.append(screen);
+
+  // Coming back to the app on a new day refreshes the daily card and streak.
+  const onShow = () => {
+    if (!document.hidden && dateKey() !== today) navigate('', { replace: true });
+  };
+  document.addEventListener('visibilitychange', onShow);
+  return {
+    destroy() {
+      document.removeEventListener('visibilitychange', onShow);
+    },
+  };
 }

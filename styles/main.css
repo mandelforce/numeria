@@ -1054,7 +1054,9 @@ h1, h2, h3, p { margin: 0; }
   text-align: center;
 }
 .segmented input:checked + label { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
-.segmented input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }
+/* :focus-visible needs iOS 15.4: older Safari drops these two rules and shows the ring on :focus. */
+.segmented input:focus + label { outline: 3px solid var(--focus); outline-offset: 1px; }
+.segmented input:focus:not(:focus-visible) + label { outline: none; }
 
 .switch {
   appearance: none;
