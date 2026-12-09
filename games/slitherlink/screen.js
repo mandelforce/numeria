@@ -1,4 +1,5 @@
 import { h } from '../../utils/dom.js';
+import { createSettle } from '../../utils/settle.js';
 import { layoutOf, propagate } from './solver.js';
 
 // State cells are the edges of the grid: { v: 0 open | 1 line | 2 cross (no line here), locked?: from hint }
@@ -88,10 +89,16 @@ export function SlitherlinkScreen({ puzzle, savedState, api, boardEl }) {
   const editable = (cell) => !cell.locked;
   const wrongMark = (i) => (state.cells[i].v === 1 && !solution[i]) || (state.cells[i].v === 2 && !!solution[i]);
 
-  function set(i, v) {
+  // A tap on a cell whose answer is the second mark passes the first one: see utils/settle.js.
+  const settle = createSettle({ api, cells: () => state.cells, isWrong: (i) => {
+    const v = state.cells[i].v;
+    return (v === 1 && !solution[i]) || (v === 2 && !!solution[i]);
+  } });
+
+  function set(i, v, cycling = false) {
     const cell = state.cells[i];
     if (!editable(cell) || cell.v === v) return;
-    api.commit([{ i, before: cell, after: { v } }], { mistake: (v === 1 && !solution[i]) || (v === 2 && !!solution[i]) });
+    api.commit([{ i, before: cell, after: { v } }], { mistake: settle.step(i, (v === 1 && !solution[i]) || (v === 2 && !!solution[i]), cycling && v === 1 && !solution[i]) });
   }
 
   function tap(i) {
@@ -100,7 +107,7 @@ export function SlitherlinkScreen({ puzzle, savedState, api, boardEl }) {
       api.haptic('select');
     }
     if (!editable(state.cells[i])) return render();
-    set(i, (state.cells[i].v + 1) % 3);
+    set(i, (state.cells[i].v + 1) % 3, true);
   }
 
   function sideOf(e) {
@@ -184,5 +191,5 @@ export function SlitherlinkScreen({ puzzle, savedState, api, boardEl }) {
     }
   }
 
-  return { state, render, hint, isSolved, onKey, destroy() {} };
+  return { state, render, hint, isSolved, onKey, destroy() { settle.destroy(); } };
 }

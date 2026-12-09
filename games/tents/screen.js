@@ -1,4 +1,5 @@
 import { h } from '../../utils/dom.js';
+import { createSettle } from '../../utils/settle.js';
 import { propagate, layoutOf } from './solver.js';
 
 // Cell state: { v: 0 empty | 1 tent | 2 grass (no tent), fixed?: tree, locked?: from hint }
@@ -50,10 +51,16 @@ export function TentsScreen({ puzzle, savedState, api, boardEl }) {
     return !cell.fixed && ((cell.v === 1 && !solution[i]) || (cell.v === 2 && !!solution[i]));
   };
 
-  function set(i, v) {
+  // A tap on a cell whose answer is the second mark passes the first one: see utils/settle.js.
+  const settle = createSettle({ api, cells: () => state.cells, isWrong: (i) => {
+    const v = state.cells[i].v;
+    return (v === 1 && !solution[i]) || (v === 2 && !!solution[i]);
+  } });
+
+  function set(i, v, cycling = false) {
     const cell = state.cells[i];
     if (!editable(cell) || cell.v === v) return;
-    api.commit([{ i, before: cell, after: { v } }], { mistake: (v === 1 && !solution[i]) || (v === 2 && !!solution[i]) });
+    api.commit([{ i, before: cell, after: { v } }], { mistake: settle.step(i, (v === 1 && !solution[i]) || (v === 2 && !!solution[i]), cycling && v === 1 && !solution[i]) });
   }
 
   function tap(i) {
@@ -62,7 +69,7 @@ export function TentsScreen({ puzzle, savedState, api, boardEl }) {
       api.haptic('select');
     }
     if (!editable(state.cells[i])) return render();
-    set(i, (state.cells[i].v + 1) % 3);
+    set(i, (state.cells[i].v + 1) % 3, true);
   }
 
   function hint() {
@@ -121,7 +128,7 @@ export function TentsScreen({ puzzle, savedState, api, boardEl }) {
       return true;
     }
     if (k === ' ' || k === 'Enter') {
-      if (editable(state.cells[sel])) set(sel, (state.cells[sel].v + 1) % 3);
+      if (editable(state.cells[sel])) set(sel, (state.cells[sel].v + 1) % 3, true);
       return true;
     }
     const r = rowOf(sel);
@@ -175,5 +182,5 @@ export function TentsScreen({ puzzle, savedState, api, boardEl }) {
     colEls.forEach((el, c) => mark(el, colCount[c], colClues[c]));
   }
 
-  return { state, render, hint, isSolved, onKey, destroy() {} };
+  return { state, render, hint, isSolved, onKey, destroy() { settle.destroy(); } };
 }

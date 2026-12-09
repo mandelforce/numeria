@@ -39,6 +39,8 @@ have exactly one solution. Arcade games are the exception: they are endless and 
 - `utils/arith.js` and `utils/arith-engine.js` are the exact-fraction arithmetic, solver and round engine shared by the
   24 Game and Countdown; `components/arith-view.js` is their screen. Each game only supplies `makeRound`.
 - `utils/sums.js` has the digit-set and sum helpers shared by Kakuro and Killer Sudoku.
+- `utils/settle.js` decides mistakes for tap-to-cycle cells (Binairo, Hitori, Light Up, Tents, Nurikabe, Kakurasu,
+  Slitherlink): a step through a wrong state counts only if the player leaves the cell on it.
 - `styles/main.css` holds all styles. Colors are tokens on `:root`, overridden for
   `data-theme="dark"` and `data-contrast="high"`.
 

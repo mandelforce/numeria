@@ -128,6 +128,7 @@ const ASSETS = [
   './utils/dom.js',
   './utils/random.js',
   './utils/sums.js',
+  './utils/settle.js',
   './games/index.js',
   './games/sudoku/index.js',
   './games/sudoku/solver.js',
