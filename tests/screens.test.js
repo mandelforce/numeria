@@ -64,7 +64,7 @@ globalThis.document = {
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 globalThis.requestAnimationFrame = (fn) => fn();
 
-const { listGames } = await import('../games/index.js').then(() => import('../core/registry.js'));
+const { listPuzzleGames: listGames } = await import('../games/index.js').then(() => import('../core/registry.js'));
 const { DEFAULT_SETTINGS } = await import('../core/settings.js');
 const { t } = await import('../core/i18n.js');
 
@@ -95,7 +95,7 @@ function mount(game, level, settingsPatch = {}) {
 }
 
 // Games where a cell is marked by tapping, not by typing the answer: the cursor is not placed on a solution cell.
-const TAP_GAMES = new Set(['nonogram', 'hitori', 'lightup', 'tents', 'nurikabe', 'slitherlink', 'minesweeper', 'hashi']);
+const TAP_GAMES = new Set(['nonogram', 'hitori', 'lightup', 'tents', 'nurikabe', 'slitherlink', 'minesweeper', 'hashi', 'crosssums', 'findnum', 'hidato', 'sujiko', 'kakurasu', 'nonopic']);
 
 const key = (k) => ({ key: k, preventDefault() {}, target: null });
 

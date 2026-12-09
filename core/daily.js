@@ -2,7 +2,7 @@
 // The daily puzzle is seeded from the local date, so everyone gets the same one.
 
 import { Store } from './storage.js';
-import { listGames } from './registry.js';
+import { listPuzzleGames } from './registry.js';
 import { LEVELS } from './progress.js';
 
 export const DAILY_LEVEL = 'medium';
@@ -33,7 +33,7 @@ export function dailySeed(key, gameId) {
 }
 
 // One game per day, rotating through the registry in a stable order.
-export function dailyGameId(key, ids = listGames().map((g) => g.id)) {
+export function dailyGameId(key, ids = listPuzzleGames().map((g) => g.id)) {
   return ids[hash(`game:${key}`) % ids.length];
 }
 
@@ -109,7 +109,7 @@ export function shareCode(gameId, level, param) {
 
 // Accepts a link containing "#/play/<game>/<level>/<seed>" or a code "<game>-<level>-<seed>".
 // Returns { id, level, param } or null.
-export function parseShare(text, gameIds = listGames().map((g) => g.id)) {
+export function parseShare(text, gameIds = listPuzzleGames().map((g) => g.id)) {
   const s = String(text || '').trim();
   let id, level, param;
   const link = /#\/play\/([^/]+)\/([^/]+)\/([^/?\s]+)/.exec(s);

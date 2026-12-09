@@ -24,7 +24,8 @@
 
 import { h, icon, formatTime } from '../utils/dom.js';
 import { t } from '../core/i18n.js';
-import { getGame, gameName } from '../core/registry.js';
+import { getGame, gameName, isArcade } from '../core/registry.js';
+import { ArcadePlayScreen } from './arcade.js';
 import { LEVELS, MAX_HINTS, isUnlocked, recordStart, recordWin } from '../core/progress.js';
 import { loadSession, saveSession, clearSession, newSession } from '../core/session.js';
 import { getSettings, onSettingsChange } from '../core/settings.js';
@@ -46,6 +47,7 @@ export function PlayScreen(root, { id, level, seed: seedText }) {
     navigate('', { replace: true });
     return;
   }
+  if (isArcade(game)) return ArcadePlayScreen(root, { id, level });
 
   const screen = h('main', { class: 'screen play' });
   root.append(screen);
@@ -286,6 +288,8 @@ export function PlayScreen(root, { id, level, seed: seedText }) {
       const result = recordWin(id, session.level, { ms, mistakes: session.mistakes, hints: session.hintsUsed });
       const daily = session.daily && session.daily === dateKey() ? recordDailyWin(session.daily) : null;
       const streak = daily ? daily.current : 0;
+      // a game can react to a win (the picture game adds to its collection) and add a picture to the win sheet
+      const extra = game.onWin ? game.onWin(session.puzzle) : null;
       haptic('success');
       updateStatus();
       boardWrap.classList.add('solved');
@@ -301,6 +305,7 @@ export function PlayScreen(root, { id, level, seed: seedText }) {
             unlocked: result.unlocked,
             streak,
             streakBest: !!(daily && daily.newBest),
+            extra,
             onNext: () => navigate(`play/${id}/${session.level}`),
             onLevels: () => navigate(`game/${id}`),
             onHome: () => navigate(''),

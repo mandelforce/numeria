@@ -1,7 +1,7 @@
 // Achievements are derived from stored progress and the daily streak, so nothing extra is saved.
 
 import { Store } from './storage.js';
-import { listGames } from './registry.js';
+import { listPuzzleGames } from './registry.js';
 import { LEVELS } from './progress.js';
 
 // Each rule: id (also the i18n key suffix), test(totals) -> boolean, goal/value for a progress bar (optional).
@@ -16,7 +16,7 @@ export const ACHIEVEMENTS = [
   { id: 'streak7', goal: 7, value: (s) => s.bestStreak },
 ];
 
-export function computeTotals(progress = Store.get('progress', {}), daily = Store.get('daily', {}), gameIds = listGames().map((g) => g.id)) {
+export function computeTotals(progress = Store.get('progress', {}), daily = Store.get('daily', {}), gameIds = listPuzzleGames().map((g) => g.id)) {
   const totals = { gameCount: gameIds.length, won: 0, perfect: 0, gamesWon: 0, expertWon: 0, bestStreak: daily.best || 0 };
   for (const id of gameIds) {
     let gameWon = 0;

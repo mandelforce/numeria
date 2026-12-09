@@ -27,5 +27,6 @@ export const ICONS = {
   calendar: svg('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'),
   download: svg('<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'),
   fill: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>'),
+  star: svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
   chevron: svg('<path d="M9 5l7 7-7 7"/>'),
 };

@@ -1,6 +1,7 @@
 import { h, formatTime } from '../utils/dom.js';
 import { t } from '../core/i18n.js';
-import { listGames, gameName } from '../core/registry.js';
+import { listPuzzleGames, listArcadeGames, gameName } from '../core/registry.js';
+import { getArcadeStats } from '../core/arcade.js';
 import { LEVELS, getGameStats } from '../core/progress.js';
 import { navigate } from '../app/router.js';
 import { topBar } from '../components/ui.js';
@@ -15,7 +16,7 @@ export function StatsScreen(root) {
   let totalWon = 0;
   let totalMs = 0;
   let totalPerfect = 0;
-  const perGame = listGames().map((game) => {
+  const perGame = listPuzzleGames().map((game) => {
     const stats = getGameStats(game.id);
     for (const lvl of LEVELS) {
       totalWon += stats[lvl].won;
@@ -88,6 +89,30 @@ export function StatsScreen(root) {
           ),
         ),
       ),
+    );
+  }
+
+  for (const game of listArcadeGames()) {
+    const rows = game.variants.map((v) => {
+      const s = getArcadeStats(game.id, v);
+      return h('tr', {},
+        h('th', { scope: 'row' }, t(`${game.id}.variant.${v}`)),
+        h('td', {}, String(s.started)),
+        h('td', {}, s.finished ? String(Math.round(s.totalScore / s.finished)) : '–'),
+        h('td', {}, s.best ? String(s.best) : '–'));
+    });
+    screen.append(
+      h('section', { class: 'stats-game' },
+        h('h2', { class: 'section-title stats-title' },
+          h('span', { class: 'game-icon small', 'aria-hidden': 'true', html: game.icon }), gameName(game)),
+        h('div', { class: 'table-scroll' },
+          h('table', { class: 'stats-table mono-nums' },
+            h('thead', {}, h('tr', {},
+              h('th', { scope: 'col' }, t('arcade.col.board')),
+              h('th', { scope: 'col' }, t('stats.started')),
+              h('th', { scope: 'col' }, t('stats.average')),
+              h('th', { scope: 'col' }, t('stats.best')))),
+            h('tbody', {}, rows)))),
     );
   }
 

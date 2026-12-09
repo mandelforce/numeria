@@ -74,6 +74,7 @@ export function recordWin(gameId, level, { ms, mistakes, hints }) {
 
 export function resetProgress() {
   Store.remove('progress');
+  Store.remove('arcade');
   for (const key of Store.keys()) {
     if (key.startsWith('session:')) Store.remove(key);
   }

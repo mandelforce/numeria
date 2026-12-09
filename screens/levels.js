@@ -1,6 +1,7 @@
 import { h, icon, formatTime } from '../utils/dom.js';
 import { t } from '../core/i18n.js';
-import { getGame, gameName } from '../core/registry.js';
+import { getGame, gameName, isArcade } from '../core/registry.js';
+import { ArcadeMenuScreen } from './arcade.js';
 import { LEVELS, WINS_TO_UNLOCK, getLevelStats, isUnlocked } from '../core/progress.js';
 import { loadSession, clearSession } from '../core/session.js';
 import { navigate } from '../app/router.js';
@@ -14,6 +15,7 @@ export function LevelsScreen(root, { id }) {
     navigate('', { replace: true });
     return;
   }
+  if (isArcade(game)) return ArcadeMenuScreen(root, { id });
 
   const screen = h('main', { class: 'screen levels' });
   screen.append(topBar({ title: gameName(game), onBack: () => navigate('') }));
@@ -98,6 +100,7 @@ export function LevelsScreen(root, { id }) {
     list.append(h('li', {}, btn));
   });
   screen.append(list);
+  if (game.LevelsExtra) screen.append(game.LevelsExtra());
 
   const rulesKey = `${id}.rules`;
   const rules = t(rulesKey);
