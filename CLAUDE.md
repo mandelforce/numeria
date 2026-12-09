@@ -1,7 +1,7 @@
 # Numeria
 
 Offline logic-puzzle web app (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number, Hidato, Sujiko, Kakurasu, Nonogram Pictures) for phones,
-plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match, Drop the Number, 24 Game, Countdown).
+plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match, Drop the Number, 24 Game, Countdown, Slide Puzzle, Equation Guess).
 Plain HTML, CSS and native ES modules. No framework and no runtime dependencies. Hosted on GitHub
 Pages and installable to the iPhone Home Screen. Every puzzle is generated in the browser and must
 have exactly one solution. Arcade games are the exception: they are endless and score-based.
@@ -30,7 +30,9 @@ have exactly one solution. Arcade games are the exception: they are endless and 
   exactly. Arcade games are left out of the daily puzzle, achievements and share codes (`listPuzzleGames`).
   `components/tile-board.js` (swipe and tap input) and `utils/swipe.js` are shared by the arcade games that play on a square board (Number Match has its own scrolling board). The board edge is `--bs`, so a game can shrink it to make room.
   An action can be a direction, a cell index or `[from, to]`; `act()` returns false for an illegal one.
-  Give a module an optional `actions(state)` so the tests can play it.
+  Give a module an optional `actions(state)` so the tests can play it. A game that ends by being solved (Slide Puzzle)
+  sets `overKey` for its game-over title; the shell sets `--board-w` and `--board-h` for layouts taller than a square
+  (Equation Guess adds `free-size` to the board slot and uses them).
 - A puzzle game may add `onWin(puzzle)` (returns a node for the win sheet) and `LevelsExtra()` (a node under its
   levels). Nonogram Pictures uses them for its collection of revealed pictures. Its drawings live in
   `games/nonopic/pictures.js`; `tests/nonopic.test.js` checks that every drawing is a unique, line-solvable nonogram.

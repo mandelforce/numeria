@@ -35,6 +35,8 @@ import numbermatch from './numbermatch/index.js';
 import dropnumber from './dropnumber/index.js';
 import game24 from './game24/index.js';
 import countdown from './countdown/index.js';
+import slidepuzzle from './slidepuzzle/index.js';
+import equation from './equation/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -71,3 +73,5 @@ registerGame(numbermatch);
 registerGame(dropnumber);
 registerGame(game24);
 registerGame(countdown);
+registerGame(slidepuzzle);
+registerGame(equation);

@@ -155,6 +155,9 @@ export function ArcadePlayScreen(root, { id, level }) {
       const r = boardWrap.getBoundingClientRect();
       const size = Math.max(160, Math.floor(Math.min(r.width, r.height)));
       boardWrap.style.setProperty('--board-size', `${size}px`);
+      // games with a taller layout than a square (the equation game) use the whole area
+      boardWrap.style.setProperty('--board-w', `${Math.floor(r.width)}px`);
+      boardWrap.style.setProperty('--board-h', `${Math.floor(r.height)}px`);
     };
     const ro = new ResizeObserver(resize);
     ro.observe(boardWrap);
@@ -220,7 +223,7 @@ export function ArcadePlayScreen(root, { id, level }) {
       updateStatus();
       setTimeout(() => {
         overSheet = showSheet({
-          title: t('arcade.over'),
+          title: t(game.overKey || 'arcade.over'), // a game that ends by being solved can say so
           className: 'sheet-victory',
           dismissible: false,
           body: h('div', { class: 'victory' },
