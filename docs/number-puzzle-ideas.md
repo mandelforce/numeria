@@ -13,7 +13,7 @@ The owner decided Numeria can include endless and score-based games such as 2048
 - `CLAUDE.md` says every puzzle has exactly one solution. That line, and the home tagline ("always one solution"), would need rewording.
 - Seeded randomness keeps the daily puzzle working: the daily seed fixes the spawn sequence, so everyone plays the same game that day.
 
-**Status: built.** The arcade shell (`screens/arcade.js`), 2048 (`games/merge/`) and Tens (`games/tens/`) are in the app. Threes, Merge Ten, Match 4, Close Numbers and Tendo can now reuse the shell; the logic puzzles (Hidato, Cross Sums, Find the Number, Nonogram Images) are still open.
+**Status: built.** The arcade shell (`screens/arcade.js`), 2048 (`games/merge/`) and Tens (`games/tens/`) are in the app. Threes, Merge Ten, Match 4, Close Numbers and Tendo can now reuse the shell; Hidato, Cross Sums and Find the Number are built too. Still open: Nonogram Images, Sujiko, Kakurasu, Tendo, Threes, Merge Ten, Match 4 and Close Numbers.
 
 ### Revised top 5 (replaces the order below)
 

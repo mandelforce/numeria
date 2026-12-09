@@ -10,9 +10,9 @@ import { slideLines } from '../utils/slide.js';
 const DIRS = ['up', 'down', 'left', 'right'];
 
 test('registry: arcade games are listed apart from puzzle games', () => {
-  assert.equal(listPuzzleGames().length, 17);
+  assert.equal(listPuzzleGames().length, 20);
   assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens']);
-  assert.equal(listGames().length, 19);
+  assert.equal(listGames().length, 22);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {

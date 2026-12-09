@@ -18,6 +18,9 @@ import minesweeper from './minesweeper/index.js';
 import suguru from './suguru/index.js';
 import hashi from './hashi/index.js';
 import fillomino from './fillomino/index.js';
+import crosssums from './crosssums/index.js';
+import findnum from './findnum/index.js';
+import hidato from './hidato/index.js';
 import merge from './merge/index.js';
 import tens from './tens/index.js';
 
@@ -38,6 +41,9 @@ registerGame(minesweeper);
 registerGame(suguru);
 registerGame(hashi);
 registerGame(fillomino);
+registerGame(crosssums);
+registerGame(findnum);
+registerGame(hidato);
 // Arcade games: endless and score-based.
 registerGame(merge);
 registerGame(tens);
