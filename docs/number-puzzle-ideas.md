@@ -174,4 +174,4 @@ Why this order: 1 to 4 need no change to the shell. 5 is the first game that str
 
 ## Later additions
 
-Slide Puzzle (the 15-puzzle; a scramble of the finished board, scored by moves against the minimum) and Equation Guess (a Nerdle-style hidden equation, six guesses, three lives) were suggested as the next best fits and are built as arcade games. Still unbuilt: Dominosa, Number Link, Sudoku variants (Mini, Jigsaw, Diagonal), Bulls and Cows.
+Slide Puzzle (the 15-puzzle; a scramble of the finished board, scored by moves against the minimum) and Equation Guess (a Nerdle-style hidden equation, six guesses, three lives) were suggested as the next best fits and are built as arcade games. Dominosa and Number Link followed as puzzle games with proven-unique grids. Still unbuilt: Sudoku variants (Mini, Jigsaw, Diagonal), Bulls and Cows.
