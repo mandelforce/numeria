@@ -77,7 +77,7 @@ export function NumberMatchView({ boardEl, api, act, variant }) {
       hinted = [];
       draw();
       if (reset && grid.scrollTo) grid.scrollTop = 0;
-      if (state.last.newStage) api.toast(api.t('numbermatch.stageCleared', { n: state.stage + 1 }));
+      if (state.last.newStage && !state.last.replay) api.toast(api.t('numbermatch.stageCleared', { n: state.stage + 1 }));
     },
     destroy() {
       clearTimeout(hintTimer);

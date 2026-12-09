@@ -100,7 +100,7 @@ export function EquationView({ boardEl, api, act, variant }) {
       typed = '';
       note.textContent = '';
       draw();
-      const kind = state.last.kind;
+      const kind = state.last.replay ? '' : state.last.kind;
       if (prev && kind === 'solved') api.toast(api.t('equation.solved', { tries: state.last.tries }));
       else if (prev && kind === 'failed') api.toast(api.t('equation.failed', { answer: state.last.answer.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−') }), { duration: 7000 });
     },

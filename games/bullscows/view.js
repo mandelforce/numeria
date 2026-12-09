@@ -96,7 +96,7 @@ export function BullsCowsView({ boardEl, api, act, variant }) {
       current = state;
       typed = '';
       draw();
-      const kind = state.last.kind;
+      const kind = state.last.replay ? '' : state.last.kind;
       if (prev && kind === 'solved') api.toast(api.t('bullscows.solved', { tries: state.last.tries }));
       else if (prev && kind === 'failed') api.toast(api.t('bullscows.failed', { answer: state.last.answer }), { duration: 7000 });
     },

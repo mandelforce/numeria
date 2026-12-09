@@ -24,6 +24,8 @@
 //   score(state) -> number              extra(state) -> number (e.g. biggest tile), label '<id>.extra'
 //   overKey: i18n key for the game-over title when the game ends by being solved (default 'arcade.over')
 //   GameView({ boardEl, api, act, variant }) -> { render(state), onKey(e), destroy() }
+//     render gets state.last.replay = true when the state is shown again (resume, undo): no toasts then.
+//   A move whose state.last.kind is 'skip' or 'failed' shows the answer, so the shell drops the undos before it.
 // }
 // See screens/arcade.js for the shell that runs them.
 // To add a game: create /games/<name>/index.js and add one line to /games/index.js.

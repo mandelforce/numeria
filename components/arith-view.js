@@ -95,7 +95,7 @@ export function createArithView() {
         selA = -1;
         op = '';
         draw();
-        const kind = state.last.kind;
+        const kind = state.last.replay ? '' : state.last.kind;
         if (kind === 'solved') api.toast(api.t('arith.solved'));
         else if (kind === 'skip') api.toast(state.last.solution ? api.t('arith.skipped', { solution: state.last.solution }) : api.t('arith.skippedNone'), { duration: 7000 });
       },

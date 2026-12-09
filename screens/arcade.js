@@ -90,6 +90,9 @@ export function ArcadeMenuScreen(root, { id }) {
 }
 
 // ---------- play ----------
+// Moves that show the round's answer; undo must not reach back past them.
+const REVEALS = new Set(['skip', 'failed']);
+
 export function ArcadePlayScreen(root, { id, level }) {
   const game = getGame(id);
   const screen = h('main', { class: 'screen play arcade' });
@@ -130,7 +133,9 @@ export function ArcadePlayScreen(root, { id, level }) {
     let menuSheet = null;
     let overSheet = null;
     let saveTimer = null;
+    let overTimer = null;
     const previousBest = session.bestAtStart ?? getArcadeStats(id, variant).best;
+    let shownBest = previousBest;
 
     const scoreText = h('span', { class: 'mono-nums' });
     const bestText = h('span', { class: 'mono-nums' });
@@ -178,7 +183,9 @@ export function ArcadePlayScreen(root, { id, level }) {
     function updateStatus() {
       const s = game.score(state);
       scoreText.textContent = String(s);
-      bestText.textContent = String(Math.max(previousBest, s));
+      // noteArcadeScore has already saved the best, so an undo must not make it look lower.
+      shownBest = Math.max(shownBest, s);
+      bestText.textContent = String(shownBest);
       const left = MAX_UNDOS - session.undosUsed;
       undoBtn.setBadge(String(left));
       undoBtn.disabled = over || left <= 0 || !session.undo.length;
@@ -190,7 +197,8 @@ export function ArcadePlayScreen(root, { id, level }) {
       if (over || menuSheet) return false;
       const next = game.move(state, action);
       if (!next) return false;
-      session.undo = [...session.undo, state].slice(-MAX_UNDOS);
+      // After a move that shows the answer (a skipped or failed round), undo would give it back.
+      session.undo = REVEALS.has(next.last?.kind) ? [] : [...session.undo, state].slice(-MAX_UNDOS);
       state = next;
       haptic('tap');
       view.render(state);
@@ -207,7 +215,7 @@ export function ArcadePlayScreen(root, { id, level }) {
       session.undo = session.undo.slice(0, -1);
       session.undosUsed += 1;
       haptic('tap');
-      view.render({ ...state, last: { ...state.last, milestone: false } });
+      view.render({ ...state, last: { ...state.last, milestone: false, replay: true } });
       updateStatus();
       scheduleSave();
     }
@@ -221,7 +229,7 @@ export function ArcadePlayScreen(root, { id, level }) {
       const { isBest } = recordArcadeEnd(id, variant, { score: s, extra, previousBest });
       haptic('success');
       updateStatus();
-      setTimeout(() => {
+      overTimer = setTimeout(() => {
         overSheet = showSheet({
           title: t(game.overKey || 'arcade.over'), // a game that ends by being solved can say so
           className: 'sheet-victory',
@@ -233,7 +241,7 @@ export function ArcadePlayScreen(root, { id, level }) {
               game.extra ? h('div', { class: 'v-stat' }, h('span', { class: 'v-value' }, String(extra)), h('span', { class: 'v-label' }, t(`${id}.extra`))) : null),
             isBest ? h('p', { class: 'v-note v-best' }, t('arcade.newBest')) : null),
           actions: [
-            { label: t('arcade.playAgain'), variant: 'primary', svg: ICONS.plus, onClick: () => navigate(`play/${id}/${variant}`) },
+            { label: t('arcade.playAgain'), variant: 'primary', svg: ICONS.plus, onClick: () => navigate(`play/${id}/${variant}`, { replace: true }) },
             { label: t('arcade.chooseBoard'), variant: 'secondary', onClick: () => navigate(`game/${id}`) },
             { label: t('victory.home'), variant: 'ghost', onClick: () => navigate('') },
           ],
@@ -260,7 +268,7 @@ export function ArcadePlayScreen(root, { id, level }) {
               if (!ok) return false;
               over = true; // stops the discarded game from being saved again
               clearSession(id);
-              navigate(`play/${id}/${variant}`);
+              navigate(`play/${id}/${variant}`, { replace: true });
             },
           },
           { label: t('play.quit'), variant: 'ghost', svg: ICONS.exit, onClick: quit },
@@ -290,10 +298,11 @@ export function ArcadePlayScreen(root, { id, level }) {
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', save);
 
-    view.render({ ...state, last: { ...state.last, milestone: false } });
+    view.render({ ...state, last: { ...state.last, milestone: false, replay: true } });
     updateStatus();
 
     return function teardownGame() {
+      clearTimeout(overTimer);
       save();
       clearTimeout(saveTimer);
       ro.disconnect();
