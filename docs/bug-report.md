@@ -189,3 +189,32 @@ XL text shrinks Sudoku and Killer because the keypad and toolbar grow. Suguru an
 
 ## Not covered
 Real iOS Safari / WebKit and VoiceOver; real touch events (mouse pointer events used); medium and expert levels through the full UI flow (covered at the generator level); landscape; the "update ready" service-worker toast; backup import from a file and export download; daylight-saving midnight (code review only); color-blind and left-handed modes; the single-file build.
+
+## Fix status (branch `claude/fix-minesweeper-css`, version 1.17.1)
+
+All four tests in `tests/regressions/bughunt.test.js` pass on that branch. Each fix below was checked in the browser
+against the original repro script, and `npm test` passes (298 tests).
+
+| Bug | Status |
+|-----|--------|
+| B1 Minesweeper board | Fixed: Magic Square uses `mq-`; new test fails on any accidental shared class prefix |
+| B2 Share link overwrites saved game | Fixed: asks first (same daily resumes) |
+| B3 Daily across midnight | Fixed: yesterday's daily counts; home refreshes on a new day |
+| B4 Malformed `%` escape | Fixed |
+| B5 Stored `null` / wrong shape | Fixed in `Store.get` and backup restore; a damaged saved puzzle is dropped |
+| B6 Unlock order | Fixed |
+| B7 Arcade undo after a revealed answer | Fixed: undos dropped after a skipped or failed round |
+| B8 Redo after a hint | Fixed: a hint clears the redo stack |
+| B9 Find the Number stuck | Fixed; Enter and Space also tap a focused cell |
+| B10 Game-over sheet leak | Fixed |
+| B11 Merge Ten never ends | **Open: needs a decision** (make it endable, or reword the rules as endless) |
+| B12 Mistake on an in-between tap state | Fixed: counted only if the cell is left on it (`utils/settle.js`) |
+| B13 Overlaps on small phones | Fixed (Equation Guess, Magic Square, Countdown, 24 Game, pt-BR toolbar). Equation Guess cells are 18–20px at 320×568 |
+| B14 Perfect with auto-check off | Fixed |
+| B15 Hint used with no change | Fixed |
+| B16 Dark-mode contrast | Fixed: opaque soft colours; Hitori selected error kept |
+| B17 Bulls and Cows key height | Fixed (46px) |
+| B18 Next puzzle on a locked level | Fixed: button hidden |
+| B19 smaller items | Fixed: toast replays, Best after undo, Back after New/Next puzzle, clock going back, Killer cage hints, Number Link orange and both-ends drawing, Kakurasu weights, sheet focus trap (and Escape closing two stacked sheets), iOS 15.0–15.3 focus ring, engine contracts, fallback rounds, Slide Puzzle best moves, reduced-motion stagger. **Open:** "Reset statistics" keeps the daily streak and picture collection (needs a decision); keyboard input for Slitherlink, Hashi, Number Link and five arcade games; pt-BR long title ellipsis |
+| B20 Small touch targets at XL text | Open (design) |
+| Suspicions | Number Link both-ends drawing confirmed and fixed. Hidato/Sujiko/Magic Square duplicate after a hint: not a bug (the other copy is a flagged wrong entry). Generation time on phones: not measured on a device |
