@@ -1,7 +1,7 @@
 # Numeria
 
 Offline logic-puzzle web app (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number, Hidato, Sujiko, Kakurasu, Nonogram Pictures, Dominosa, Number Link) for phones,
-plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match, Drop the Number, 24 Game, Countdown, Slide Puzzle, Equation Guess).
+plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match, Drop the Number, 24 Game, Countdown, Slide Puzzle, Equation Guess, Bulls and Cows).
 Plain HTML, CSS and native ES modules. No framework and no runtime dependencies. Hosted on GitHub
 Pages and installable to the iPhone Home Screen. Every puzzle is generated in the browser and must
 have exactly one solution. Arcade games are the exception: they are endless and score-based.
@@ -32,7 +32,7 @@ have exactly one solution. Arcade games are the exception: they are endless and 
   An action can be a direction, a cell index or `[from, to]`; `act()` returns false for an illegal one.
   Give a module an optional `actions(state)` so the tests can play it. A game that ends by being solved (Slide Puzzle)
   sets `overKey` for its game-over title; the shell sets `--board-w` and `--board-h` for layouts taller than a square
-  (Equation Guess adds `free-size` to the board slot and uses them).
+  (Equation Guess and Bulls and Cows add `free-size` to the board slot and uses them).
 - A puzzle game may add `onWin(puzzle)` (returns a node for the win sheet) and `LevelsExtra()` (a node under its
   levels). Nonogram Pictures uses them for its collection of revealed pictures. Its drawings live in
   `games/nonopic/pictures.js`; `tests/nonopic.test.js` checks that every drawing is a unique, line-solvable nonogram.

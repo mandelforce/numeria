@@ -2360,3 +2360,19 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .nl-cell.sel { box-shadow: inset 0 0 0 3px var(--highlight); }
 .nl-cell.hinted.path { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18); }
 .board-wrap.solved .nl-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
+
+/* ---------- bulls and cows ---------- */
+.bc-wrap { display: flex; flex-direction: column; gap: 8px; width: min(var(--board-w), 420px); height: var(--board-h); margin: 0 auto; }
+.bc-rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; -webkit-overflow-scrolling: touch; }
+.bc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: var(--r-m); background: var(--surface); border: 2px solid var(--line); }
+.bc-row.current { border-color: var(--highlight); }
+.bc-code { display: flex; gap: 6px; }
+.bc-digit { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 8px; background: var(--surface-2); color: var(--ink); font-size: 1.375rem; font-weight: 800; }
+.bc-digit.filled { background: var(--surface); border: 2px solid var(--ink-2); }
+.bc-digit.cursor { box-shadow: inset 0 0 0 2px var(--highlight); }
+.bc-clue { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 64px; }
+.bc-pip { width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; }
+.bc-pip.bull { background: var(--ink); }
+.bc-pip.cow { border: 3px solid var(--ink); background: transparent; }
+.bc-none { color: var(--ink-2); font-weight: 800; }
+.eq-key.used { opacity: 0.35; }
