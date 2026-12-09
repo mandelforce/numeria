@@ -194,6 +194,8 @@ export default {
   'hint.bn.pair': 'Dois discos {other} estão lado a lado, então linha {r}, coluna {c} não pode ser {other}: é {color}.',
   'hint.bn.sandwich': 'Linha {r}, coluna {c} fica entre dois discos {other}, então precisa ser {color} para não formar três seguidos.',
   'hint.bn.balance': 'O {other} já ocupa todas as suas posições nesta {unit}, então linha {r}, coluna {c} é {color}.',
+  'hint.ht.logic': 'Com as células que você marcou, linha {r}, coluna {c} ({num}) precisa ser pintada: deixá-la livre quebraria uma regra.',
+  'hint.ht.other': 'Esta exige lógica mais profunda. Pinte linha {r}, coluna {c} ({num}).',
   'hint.bn.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} é {color}.',
   'hint.kk.last': 'É a última célula vazia da sua sequência, então vale a soma {sum} menos os outros dígitos: {d}.',
   'hint.kk.runs': 'As duas sequências desta célula juntas permitem só o {d}.',

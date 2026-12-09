@@ -9,6 +9,7 @@ import skyscrapers from './skyscrapers/index.js';
 import binairo from './binairo/index.js';
 import futoshiki from './futoshiki/index.js';
 import kenken from './kenken/index.js';
+import hitori from './hitori/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -18,3 +19,4 @@ registerGame(skyscrapers);
 registerGame(binairo);
 registerGame(futoshiki);
 registerGame(kenken);
+registerGame(hitori);

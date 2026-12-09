@@ -104,7 +104,7 @@ for (const game of listGames()) {
       const first = cells.findIndex((c, i) => !c.v && !c.fixed && puzzle.solution[i]);
 
       // Typing the correct value for the first empty cell must put it on the board.
-      if (game.id !== 'nonogram') {
+      if (game.id !== 'nonogram' && game.id !== 'hitori') {
         const digit = puzzle.solution[first];
         assert.ok(controller.onKey(key(String(digit))), 'key was handled');
         assert.equal(controller.state.cells[first].v, digit, 'the correct digit was dropped');
