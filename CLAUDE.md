@@ -1,7 +1,7 @@
 # Numeria
 
 Offline logic-puzzle web app (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number, Hidato) for phones,
-plus endless score-based arcade games (2048, Tens).
+plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4).
 Plain HTML, CSS and native ES modules. No framework and no runtime dependencies. Hosted on GitHub
 Pages and installable to the iPhone Home Screen. Every puzzle is generated in the browser and must
 have exactly one solution. Arcade games are the exception: they are endless and score-based.
@@ -28,7 +28,9 @@ have exactly one solution. Arcade games are the exception: they are endless and 
   The shell owns score and best, 3 undos, menu, auto-save, game over and stats (`core/arcade.js`).
   Every random spawn comes from the saved seed and move count (`utils/slide.js`), so resume and undo replay
   exactly. Arcade games are left out of the daily puzzle, achievements and share codes (`listPuzzleGames`).
-  `components/tile-board.js` and `utils/swipe.js` are shared by 2048 and Tens.
+  `components/tile-board.js` (swipe and tap input) and `utils/swipe.js` are shared by the four arcade games.
+  An action can be a direction, a cell index or `[from, to]`; `act()` returns false for an illegal one.
+  Give a module an optional `actions(state)` so the tests can play it.
 - `utils/sums.js` has the digit-set and sum helpers shared by Kakuro and Killer Sudoku.
 - `styles/main.css` holds all styles. Colors are tokens on `:root`, overridden for
   `data-theme="dark"` and `data-contrast="high"`.

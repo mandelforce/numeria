@@ -6,13 +6,16 @@ import { listGames, listArcadeGames, listPuzzleGames, getGame } from '../core/re
 import { slideLine, move as moveMerge, init as initMerge, isOver as overMerge } from '../games/merge/engine.js';
 import { findRuns, move as moveTens, init as initTens, isOver as overTens } from '../games/tens/engine.js';
 import { slideLines } from '../utils/slide.js';
+import { groupOf, move as moveTen, init as initTen, isOver as overTen } from '../games/mergeten/engine.js';
+import { findGroups, reachable, move as moveM4, init as initM4, isOver as overM4 } from '../games/match4/engine.js';
 
 const DIRS = ['up', 'down', 'left', 'right'];
+const legal = (g, s) => (g.actions ? g.actions(s) : DIRS).map((a) => g.move(s, a)).filter(Boolean);
 
 test('registry: arcade games are listed apart from puzzle games', () => {
   assert.equal(listPuzzleGames().length, 20);
-  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens']);
-  assert.equal(listGames().length, 22);
+  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4']);
+  assert.equal(listGames().length, 24);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {
@@ -105,7 +108,7 @@ test('every arcade game: same seed and moves give the same game, state survives 
       const play = () => {
         let s = g.init(variant, 4242);
         for (let i = 0; i < 40 && !g.isOver(s); i++) {
-          const next = DIRS.map((d) => g.move(s, d)).find(Boolean);
+          const next = legal(g, s)[0];
           if (!next) break;
           s = JSON.parse(JSON.stringify(next));
         }
@@ -124,12 +127,80 @@ test('every arcade game: random play never throws and always ends or keeps a leg
       let s = g.init(variant, 7);
       let steps = 0;
       while (!g.isOver(s) && steps < 3000) {
-        const legal = DIRS.map((d) => g.move(s, d)).filter(Boolean);
-        assert.ok(legal.length > 0, `${g.id} ${variant}: not over but no move at step ${steps}`);
-        s = legal[steps % legal.length];
+        const moves = legal(g, s);
+        assert.ok(moves.length > 0, `${g.id} ${variant}: not over but no move at step ${steps}`);
+        s = moves[steps % moves.length];
         steps++;
       }
     }
   }
   assert.ok(getGame('merge') && getGame('tens'));
+});
+
+test('Merge Ten: a touching group merges into the tapped cell as the next number', () => {
+  const n = 4;
+  const board = [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 3, 2, 1, 2, 3, 1];
+  assert.deepEqual(groupOf(board, n, 0), [0, 1]);
+  const state = { n, board, score: 0, moves: 0, seed: 3, reached: false, last: {} };
+  assert.equal(moveTen(state, 2), null, 'a lone number cannot merge');
+  const next = moveTen(state, 1);
+  assert.equal(next.board[1], 2);
+  assert.equal(next.score, 4, 'two numbers merged into a 2');
+  assert.deepEqual(next.last.spawn, [0]);
+  assert.ok(next.board[0] >= 1 && next.board[0] <= 3, 'the freed cell refills with a small number');
+  assert.equal(moveTen(state, 99), null);
+});
+
+test('Merge Ten: making a 10 sets the milestone once; no equal neighbours means game over', () => {
+  const near = { n: 3, board: [9, 9, 1, 2, 3, 2, 3, 1, 3], score: 0, moves: 0, seed: 1, reached: false, last: {} };
+  const won = moveTen(near, 0);
+  assert.equal(won.board[0], 10);
+  assert.equal(won.last.milestone, true);
+  assert.equal(moveTen({ ...won, board: [10, 10, ...won.board.slice(2)] }, 0).last.milestone, false);
+  assert.equal(overTen({ n: 2, board: [1, 2, 2, 1] }), true);
+  assert.equal(overTen({ n: 2, board: [1, 1, 2, 3] }), false);
+  for (const v of ['4', '5', '6']) assert.equal(overTen(initTen(v, 12)), false);
+});
+
+test('Match 4: groups of 4 or more touching equal numbers are found', () => {
+  const n = 5;
+  const board = Array(n * n).fill(0);
+  [0, 1, 2, 3].forEach((i) => { board[i] = 2; });          // four in a row
+  [10, 11, 12].forEach((i) => { board[i] = 3; });          // only three
+  assert.deepEqual(findGroups(board, n), [0, 1, 2, 3]);
+  board[15] = 3;                                            // makes four with the column below 10
+  assert.deepEqual(findGroups(board, n), [0, 1, 2, 3, 10, 11, 12, 15]);
+});
+
+test('Match 4: a number walks only through empty cells; blocked or invalid moves are refused', () => {
+  const n = 3;
+  const board = [1, 2, 0, 3, 3, 0, 0, 0, 0];
+  assert.deepEqual([...reachable(board, n, 1)].sort(), [2, 5, 8, 7, 6].sort());
+  const state = { n, board, score: 0, moves: 0, seed: 1, cleared: 0, last: {} };
+  assert.equal(moveM4(state, [0, 8]), null, 'cell 0 is boxed in by 1 and 3');
+  assert.equal(moveM4(state, [1, 4]), null, 'target is not empty');
+  assert.equal(moveM4(state, [2, 5]), null, 'nothing to move');
+  assert.equal(moveM4(state, 'x'), null);
+  const next = moveM4(state, [1, 7]);
+  assert.equal(next.board[7] !== 0 || next.last.cleared.length > 0, true);
+  assert.equal(next.board[1], 0 + (next.last.spawn.includes(1) ? next.board[1] : 0));
+});
+
+test('Match 4: lining up four clears them for 40 points, and a full board ends the game', () => {
+  const n = 4;
+  const board = Array(n * n).fill(0);
+  [0, 1, 2].forEach((i) => { board[i] = 1; });
+  board[7] = 1;
+  board[15] = 2; // a bystander, so the board is not left empty
+  const state = { n, board, score: 0, moves: 0, seed: 4, cleared: 0, last: {} };
+  const next = moveM4(state, [7, 3]);
+  assert.deepEqual(next.last.cleared, [0, 1, 2, 3]);
+  assert.equal(next.score, 40);
+  assert.equal(next.cleared, 4);
+  assert.equal(next.last.spawn.length, 0, 'a clearing move spawns nothing');
+  const alone = moveM4({ ...state, board: board.map((v, i) => (i === 15 ? 0 : v)) }, [7, 3]);
+  assert.ok(alone.board.some(Boolean), 'an emptied board gets new numbers, so a move always exists');
+  assert.equal(overM4({ board: Array(16).fill(1) }), true);
+  assert.equal(overM4({ board: [0, ...Array(15).fill(1)] }), false);
+  for (const v of ['5', '6', '7']) assert.deepEqual(findGroups(initM4(v, 21).board, Number(v)), []);
 });

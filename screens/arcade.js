@@ -3,7 +3,7 @@
 // limited undo, pause menu, auto-save, game over and the stats. Contract: core/registry.js.
 
 import { h, icon } from '../utils/dom.js';
-import { t } from '../core/i18n.js';
+import { t, has } from '../core/i18n.js';
 import { getGame, gameName } from '../core/registry.js';
 import { loadSession, saveSession, clearSession, newSession } from '../core/session.js';
 import { getArcadeStats, noteArcadeScore, recordArcadeStart, recordArcadeEnd } from '../core/arcade.js';
@@ -142,7 +142,7 @@ export function ArcadePlayScreen(root, { id, level }) {
     const undoBtn = toolButton({ svg: ICONS.undo, label: t('play.undo'), onClick: undo, badge: String(MAX_UNDOS) });
     const menuBtn = iconButton({ svg: ICONS.pause, label: t('arcade.menu'), onClick: openMenu });
     const toolbar = h('div', { class: 'toolbar' }, undoBtn);
-    const hint = h('p', { class: 'arcade-hint' }, t('arcade.swipeHint'));
+    const hint = h('p', { class: 'arcade-hint' }, t(has(`${id}.hint`) ? `${id}.hint` : 'arcade.swipeHint'));
     screen.append(
       topBar({ title: gameName(game), subtitle: variantName(game, variant), onBack: quit, actions: [menuBtn] }),
       status, boardWrap, toolbar, hint,
@@ -182,10 +182,11 @@ export function ArcadePlayScreen(root, { id, level }) {
       undoBtn.setAttribute('aria-label', `${t('play.undo')}, ${t('arcade.undosLeft', { n: left })}`);
     }
 
+    // Returns true when the action was a legal move, so a view can signal a refused one.
     function act(action) {
-      if (over || menuSheet) return;
+      if (over || menuSheet) return false;
       const next = game.move(state, action);
-      if (!next) return;
+      if (!next) return false;
       session.undo = [...session.undo, state].slice(-MAX_UNDOS);
       state = next;
       haptic('tap');
@@ -194,6 +195,7 @@ export function ArcadePlayScreen(root, { id, level }) {
       updateStatus();
       if (game.isOver(state)) finish();
       else scheduleSave();
+      return true;
     }
 
     function undo() {

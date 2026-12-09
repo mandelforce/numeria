@@ -15,7 +15,8 @@
 //   id, name, icon, strings, kind: 'arcade',
 //   variants: ['4', '5', '6'],          board choices; labels come from '<id>.variant.<v>'
 //   init(variant, seed) -> state        JSON-safe; the seed fixes every random spawn
-//   move(state, action) -> state|null   pure; null when the action changes nothing
+//   move(state, action) -> state|null   pure; action is JSON (a direction, a cell index...); null when it changes nothing
+//   actions(state) -> action[]          optional; every legal action, used by tests
 //   isOver(state) -> boolean
 //   score(state) -> number              extra(state) -> number (e.g. biggest tile), label '<id>.extra'
 //   GameView({ boardEl, api, act, variant }) -> { render(state), onKey(e), destroy() }

@@ -1,24 +1,36 @@
-// A square board of tiles that is moved by swiping or arrow keys. Used by 2048 and Tens.
+// A square board of tiles, moved by swiping or arrow keys (onDir) and/or tapped cell by cell (onCell).
+// Used by 2048, Tens, Merge Ten and Match 4.
 import { h } from '../utils/dom.js';
 import { attachSwipe, ARROW_DIRS } from '../utils/swipe.js';
 
-// opts: { n, label, onDir(dir), tileKey(value) -> 1..12 colour step, tileText(value) -> string }
-export function createTileBoard({ n, label, onDir, tileKey, tileText = String }) {
+// opts: { n, label, onDir(dir), onCell(index), tileKey(value) -> 1..12 colour step, tileText(value) -> string }
+export function createTileBoard({ n, label, onDir = null, onCell = null, tileKey, tileText = String }) {
   const el = h('div', { class: 'tile-board', role: 'group', 'aria-label': label, style: `--n:${n}` });
-  const detach = attachSwipe(el, onDir);
+  const detach = onDir ? attachSwipe(el, onDir) : () => {};
+  if (onCell) {
+    el.classList.add('tappable');
+    el.addEventListener('pointerdown', (e) => {
+      const cell = e.target.closest('.tile-cell');
+      if (!cell) return;
+      e.preventDefault();
+      onCell(Number(cell.dataset.i));
+    });
+  }
 
-  function render(board, { spawn = -1, hit = [] } = {}) {
+  // spawn: a cell index or a list of them (they pop in); hit: cells that merged; selected: a ringed cell
+  function render(board, { spawn = -1, hit = [], selected = -1 } = {}) {
     const hitSet = new Set(hit);
+    const spawnSet = new Set([].concat(spawn));
     el.replaceChildren(
       ...board.map((v, i) => {
         const text = v ? tileText(v) : '';
         const tile = v
           ? h('div', {
-              class: `tile${i === spawn ? ' is-new' : ''}${hitSet.has(i) ? ' is-hit' : ''}${text.length > 3 ? ` digits-${Math.min(text.length, 5)}` : ''}`,
+              class: `tile${spawnSet.has(i) ? ' is-new' : ''}${hitSet.has(i) ? ' is-hit' : ''}${i === selected ? ' is-sel' : ''}${text.length > 3 ? ` digits-${Math.min(text.length, 5)}` : ''}`,
               'data-k': String(tileKey(v)),
             }, text)
           : null;
-        return h('div', { class: 'tile-cell' }, tile);
+        return h('div', { class: 'tile-cell', 'data-i': String(i) }, tile);
       }),
     );
   }

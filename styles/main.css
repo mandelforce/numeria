@@ -1988,3 +1988,6 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .hd-chip.sugg { border-color: var(--ink); background: var(--highlight-soft); }
 .hd-chip:active { background: var(--highlight); color: var(--on-highlight); }
 .hd-allin { align-self: center; color: var(--ink-2); font-weight: 700; }
+
+.tile-board.tappable .tile-cell { cursor: pointer; }
+.tile.is-sel { outline: 3px solid var(--ink); outline-offset: -3px; transform: scale(0.92); }
