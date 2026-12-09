@@ -1405,3 +1405,187 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .cal-day.future { color: var(--ink-2); opacity: 0.45; }
 .cal-day.today span { outline: 2px solid var(--line-strong); }
 .cal-day.solved span { background: var(--highlight); color: var(--on-highlight); font-weight: 800; }
+
+/* ---------- hitori ---------- */
+.ht-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--line-strong);
+  touch-action: manipulation;
+}
+.ht-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: clamp(1rem, 6.5vw, 1.6rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ht-cell.sel { background: var(--highlight); color: var(--on-highlight); }
+.ht-cell.shaded { background: var(--ink); color: var(--surface); }
+.ht-cell.shaded .ht-num { opacity: 0.55; }
+.ht-cell.circled .ht-num { box-sizing: border-box; min-width: 70%; padding: 4px 0; text-align: center; border: 3px solid currentColor; border-radius: 50%; }
+.ht-cell.dup .ht-num { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--error); }
+.ht-cell.err:not(.shaded) { background: var(--error-soft); }
+.ht-cell.err.shaded { outline: 3px solid var(--error); outline-offset: -3px; }
+.ht-cell.hinted::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+.board-wrap.solved .ht-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
+
+/* ---------- light up ---------- */
+.lu-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--line-strong);
+  touch-action: manipulation;
+}
+.lu-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.lu-cell.lit { background: var(--peer); }
+.lu-cell.sel { background: var(--highlight); }
+.lu-cell.black { background: var(--ink); cursor: default; }
+.lu-mark { color: var(--surface); font-size: clamp(1rem, 6vw, 1.5rem); font-weight: 800; }
+.lu-cell.black.done .lu-mark { opacity: 0.5; }
+.lu-cell.black.over .lu-mark { color: var(--error-soft); text-decoration: underline wavy; text-underline-offset: 3px; }
+.lu-cell.bulb::before { content: ""; width: 56%; height: 56%; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--surface); }
+.lu-cell.sel.bulb::before { background: var(--on-highlight); }
+.lu-cell.dot::before { content: ""; width: 22%; height: 22%; border-radius: 50%; background: var(--ink-2); opacity: 0.7; }
+.lu-cell.clash::before { outline: 3px solid var(--error); outline-offset: 2px; }
+.lu-cell.err:not(.sel) { background: var(--error-soft); }
+.lu-cell.hinted::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-2); opacity: 0.55; }
+.board-wrap.solved .lu-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
+
+/* ---------- tents ---------- */
+.tn-board {
+  display: grid;
+  grid-template-columns: repeat(calc(var(--n) + 1), 1fr);
+  grid-template-rows: repeat(calc(var(--n) + 1), 1fr);
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--line-strong);
+  touch-action: manipulation;
+}
+.tn-clue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(0.875rem, 4.6vw, 1.25rem);
+  font-weight: 800;
+}
+.tn-clue.corner { background: transparent; }
+.tn-clue.done { color: var(--ink-2); opacity: 0.6; }
+.tn-clue.over { color: var(--error); text-decoration: underline wavy; text-underline-offset: 3px; }
+.tn-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.tn-cell svg { width: 70%; height: 70%; }
+.tn-cell.tree { cursor: default; color: var(--ink-2); }
+.tn-cell.tent { --tent-door: var(--surface); }
+.tn-cell.sel { background: var(--highlight); color: var(--on-highlight); --tent-door: var(--highlight); }
+.tn-cell.grass::before { content: ""; width: 22%; height: 22%; border-radius: 50%; background: var(--ink-2); opacity: 0.7; }
+.tn-cell.clash svg { outline: 3px solid var(--error); outline-offset: 1px; border-radius: 4px; }
+.tn-cell.err:not(.sel) { background: var(--error-soft); }
+.tn-cell.hinted::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+.board-wrap.solved .tn-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
+.gi-door { fill: var(--surface); }
+
+/* ---------- nurikabe ---------- */
+.nk-board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  grid-template-rows: repeat(var(--n), 1fr);
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--line-strong);
+  touch-action: manipulation;
+}
+.nk-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: clamp(1rem, 6.5vw, 1.6rem);
+  font-weight: 800;
+  cursor: pointer;
+}
+.nk-cell.clue { background: var(--peer); cursor: default; }
+.nk-cell.sea { background: var(--ink-2); }
+.nk-cell.land::before { content: ""; width: 22%; height: 22%; border-radius: 50%; background: var(--ink-2); opacity: 0.7; }
+.nk-cell.sel { background: var(--highlight); color: var(--on-highlight); }
+.nk-cell.sel.sea { background: var(--on-highlight); }
+.nk-cell.pool { outline: 3px solid var(--error); outline-offset: -3px; }
+.nk-cell.err:not(.sel) { background: var(--error-soft); }
+.nk-cell.err.sea { outline: 3px solid var(--error); outline-offset: -3px; }
+.nk-cell.hinted::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--surface); opacity: 0.8; }
+.board-wrap.solved .nk-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
+
+/* ---------- slitherlink ---------- */
+.sl-board { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 12px; background: var(--surface); border: 3px solid var(--line-strong); box-sizing: border-box; touch-action: manipulation; }
+.sl-svg { width: 100%; height: 100%; display: block; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sl-guide { stroke: var(--line); stroke-width: 0.03; stroke-dasharray: 0.06 0.08; }
+.sl-line { stroke: var(--ink); stroke-width: 0.12; stroke-linecap: round; opacity: 0; }
+.sl-edge.on .sl-line { opacity: 1; }
+.sl-cross { stroke: var(--ink-2); stroke-width: 0.05; stroke-linecap: round; fill: none; opacity: 0; }
+.sl-edge.x .sl-cross { opacity: 0.8; }
+.sl-edge.sel .sl-guide { stroke: var(--highlight); stroke-width: 0.12; stroke-dasharray: none; }
+.sl-edge.err .sl-line { stroke: var(--error); opacity: 1; }
+.sl-edge.err .sl-cross { stroke: var(--error); opacity: 1; }
+.sl-dot { fill: var(--ink-2); }
+.sl-dot.used { fill: var(--ink); }
+.sl-dot.bad { fill: var(--error); r: 0.14; }
+.sl-num { fill: var(--ink); font-family: var(--font); font-size: 0.55px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+.sl-num.done { opacity: 0.4; }
+.sl-num.over { fill: var(--error); }
+.board-wrap.solved .sl-line { animation: sweep 0.7s ease both; }
+.gi-loop { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }

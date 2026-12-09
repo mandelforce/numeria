@@ -1,6 +1,6 @@
 # Numeria
 
-Offline logic puzzles for your phone: Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki and KenKen.
+Offline logic puzzles for your phone: Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe and Slitherlink.
 
 Every puzzle is generated on your device and has exactly one solution. Plain HTML, CSS and ES modules,
 with no framework and no runtime dependencies. It works in Safari on iOS 15 or later and in current
