@@ -2376,3 +2376,57 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .bc-pip.cow { border: 3px solid var(--ink); background: transparent; }
 .bc-none { color: var(--ink-2); font-weight: 800; }
 .eq-key.used { opacity: 0.35; }
+
+/* ---------- magic square ---------- */
+.ms-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ms-target { margin: 0; font-size: 0.9375rem; font-weight: 750; color: var(--ink-2); text-align: center; }
+.ms-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr) 0.6fr;
+  grid-template-rows: repeat(var(--n), 1fr) 0.6fr;
+  gap: 3px;
+  width: var(--board-size);
+  height: var(--board-size);
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: var(--r-s);
+  background: var(--line-strong);
+  touch-action: manipulation;
+}
+.ms-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  color: var(--pen);
+  font-size: clamp(1.4rem, 10vw, 2.2rem);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ms-board.big .ms-cell { font-size: clamp(1.1rem, 7.5vw, 1.7rem); }
+.ms-cell.given { color: var(--ink); font-weight: 850; background: var(--surface-2); }
+.ms-cell.sel { background: var(--highlight); color: var(--on-highlight); }
+.ms-cell.err { background: var(--error-soft); color: var(--error); }
+.ms-cell.hinted::after { content: ""; position: absolute; right: 5px; bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.55; }
+.ms-sum, .ms-corner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+.ms-corner { flex-direction: column; font-size: 0.6875rem; }
+.ms-corner .ms-sum { background: none; font-size: 0.6875rem; }
+.ms-sum.none { color: var(--ink-2); font-weight: 600; }
+.ms-sum.met { color: var(--success); }
+.ms-sum.bad { color: var(--error); }
+.board-wrap.solved .ms-cell { animation: sweep 0.7s ease both; animation-delay: var(--d, 0ms); }
