@@ -1,7 +1,7 @@
 # Numeria
 
 Offline logic-puzzle web app (Sudoku, Kakuro, Nonogram, Killer Sudoku, Skyscrapers, Binairo, Futoshiki, KenKen, Hitori, Light Up, Tents, Nurikabe, Slitherlink, Minesweeper, Suguru, Hashi, Fillomino, Cross Sums, Find the Number, Hidato, Sujiko, Kakurasu, Nonogram Pictures) for phones,
-plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match).
+plus endless score-based arcade games (2048, Tens, Merge Ten, Match 4, Triples, Tendo, Close Numbers, Number Match, Drop the Number).
 Plain HTML, CSS and native ES modules. No framework and no runtime dependencies. Hosted on GitHub
 Pages and installable to the iPhone Home Screen. Every puzzle is generated in the browser and must
 have exactly one solution. Arcade games are the exception: they are endless and score-based.

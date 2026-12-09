@@ -11,6 +11,7 @@ import { combine, tileScore, score as scoreTriples, move as moveTriples, init as
 import { runsThrough, move as moveTendo, init as initTendo, isOver as overTendo, actions as actionsTendo } from '../games/tendo/engine.js';
 import { isSatisfied, makeRound, move as moveCN, init as initCN, isOver as overCN, actions as actionsCN } from '../games/closenumbers/engine.js';
 import { canMatch, findPair, addsFor, move as moveNM, init as initNM, isOver as overNM, actions as actionsNM } from '../games/numbermatch/engine.js';
+import { poolFor, move as moveDN, init as initDN, isOver as overDN, actions as actionsDN, SIZES } from '../games/dropnumber/engine.js';
 import { findGroups, reachable, move as moveM4, init as initM4, isOver as overM4 } from '../games/match4/engine.js';
 
 const DIRS = ['up', 'down', 'left', 'right'];
@@ -18,8 +19,8 @@ const legal = (g, s) => (g.actions ? g.actions(s) : DIRS).map((a) => g.move(s, a
 
 test('registry: arcade games are listed apart from puzzle games', () => {
   assert.equal(listPuzzleGames().length, 23);
-  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers', 'numbermatch']);
-  assert.equal(listGames().length, 31);
+  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers', 'numbermatch', 'dropnumber']);
+  assert.equal(listGames().length, 32);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {
@@ -448,5 +449,76 @@ test('Number Match: the game ends only with no pair left and no adds; hints alwa
     assert.ok(pair && canMatch(s.board, s.w, pair[0], pair[1]), 'a hint is a legal pair');
     assert.ok(actionsNM(s).some((a) => Array.isArray(a) && a[0] === pair[0] && a[1] === pair[1]));
     assert.equal(s.board.length, (v === '9' ? 3 : 4) * Number(v));
+  }
+});
+
+const dn = (w, h, rows, next = 2, extra = {}) => ({ w, h, board: rows.flat(), next, score: 0, moves: 0, seed: 7, last: {}, ...extra });
+
+test('Drop the Number: a block falls to the lowest free cell of its column', () => {
+  const s = dn(3, 3, [[0, 0, 0], [0, 0, 0], [4, 0, 0]], 8);
+  const a = moveDN(s, 0);
+  assert.equal(a.board[3], 8, 'lands on the 4 below it');
+  assert.equal(a.board[6], 4);
+  const b = moveDN(s, 1);
+  assert.equal(b.board[7], 8, 'an empty column: all the way down');
+  assert.equal(moveDN(s, 3), null, 'no such column');
+  assert.equal(moveDN(s, -1), null);
+  assert.equal(moveDN(dn(3, 2, [[4, 0, 0], [8, 0, 0]], 2), 0), null, 'a full column cannot take a block');
+});
+
+test('Drop the Number: touching equal blocks merge, three or four make four times, bigger groups more', () => {
+  // 2 lands next to a 2: they merge into a 4 at the lower cell
+  const pair = moveDN(dn(3, 3, [[0, 0, 0], [0, 0, 0], [2, 0, 0]], 2), 0);
+  assert.equal(pair.board[6], 4, 'the dropped block and the 2 below it make a 4, on the lower cell');
+  assert.equal(pair.board[3], 0);
+  assert.equal(pair.score, 4);
+  // three in a row: 2 _ 2 and a 2 dropped in between
+  const three = moveDN(dn(3, 2, [[0, 0, 0], [2, 0, 2]], 2), 1);
+  assert.equal(three.board[3 + 0] + three.board[3 + 1] + three.board[3 + 2], 8, 'three 2s make one 8');
+  assert.equal(three.board.filter(Boolean).length, 1);
+  // a block that matches nothing just sits there
+  const none = moveDN(dn(3, 3, [[0, 0, 0], [0, 0, 0], [2, 0, 0]], 4), 1);
+  assert.equal(none.board.filter(Boolean).length, 2);
+  assert.equal(none.score, 0);
+});
+
+test('Drop the Number: blocks above fall into a gap and chains score more at every step', () => {
+  // column 0 (top to bottom): 4, 2.  Dropping a 2 beside the lower 2 merges them into a 4, the 4 above falls
+  // onto it and merges again into an 8.
+  const s = dn(2, 3, [[0, 0], [4, 0], [2, 0]], 2);
+  const r = moveDN(s, 1);
+  assert.equal(r.last.chain, 2);
+  assert.equal(Math.max(...r.board), 8);
+  assert.equal(r.board.filter(Boolean).length, 1);
+  assert.equal(r.score, 4 * 1 + 8 * 2, 'the second step of the chain counts double');
+  assert.ok(r.last.merged.length === 2);
+});
+
+test('Drop the Number: the game ends only when every column is full; the next block is shown and seeded', () => {
+  assert.equal(overDN(dn(2, 2, [[2, 4], [8, 16]])), true);
+  assert.equal(overDN(dn(2, 2, [[2, 0], [8, 16]])), false);
+  assert.deepEqual(actionsDN(dn(3, 2, [[2, 0, 4], [8, 16, 2]])), [1]);
+  for (const v of Object.keys(SIZES)) {
+    const a = initDN(v, 55);
+    assert.equal(a.board.length, SIZES[v].w * SIZES[v].h);
+    assert.ok([2, 4, 8].includes(a.next));
+    assert.deepEqual(initDN(v, 55), a, 'same seed, same game');
+    const m = moveDN(a, 0);
+    assert.ok(poolFor(Math.max(...m.board)).includes(m.next), 'the next block comes from the pool');
+  }
+  assert.deepEqual(poolFor(2), poolFor(64));
+  assert.ok(poolFor(128).includes(16) && !poolFor(127).includes(16), 'bigger blocks unlock bigger drops');
+  assert.ok(poolFor(2048).includes(64));
+});
+
+test('Drop the Number: no game lasts forever', () => {
+  for (const v of Object.keys(SIZES)) {
+    let s = initDN(v, 9);
+    let k = 0;
+    while (!overDN(s) && k < 3000) {
+      s = moveDN(s, actionsDN(s)[k % actionsDN(s).length]);
+      k++;
+    }
+    assert.ok(overDN(s), `${v} columns: still going after ${k} drops`);
   }
 });

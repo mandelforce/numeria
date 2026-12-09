@@ -32,6 +32,7 @@ import triples from './triples/index.js';
 import tendo from './tendo/index.js';
 import closenumbers from './closenumbers/index.js';
 import numbermatch from './numbermatch/index.js';
+import dropnumber from './dropnumber/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -65,3 +66,4 @@ registerGame(triples);
 registerGame(tendo);
 registerGame(closenumbers);
 registerGame(numbermatch);
+registerGame(dropnumber);

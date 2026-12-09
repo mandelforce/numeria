@@ -2152,3 +2152,22 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .nm-btn:active:not(:disabled) { background: var(--highlight); color: var(--on-highlight); }
 .nm-add { flex: 1.5; }
 .nm-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--highlight); color: var(--on-highlight); font-size: 0.8125rem; line-height: 22px; text-align: center; }
+
+/* ---------- drop the number ---------- */
+.dm-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: var(--board-size); height: var(--board-size); cursor: pointer; touch-action: manipulation; }
+.dm-grid {
+  --cell: min(calc((var(--board-size) - 62px) / var(--h)), calc((var(--board-size) - 12px) / var(--w)));
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: var(--r-m);
+  background: var(--surface-2);
+  touch-action: manipulation;
+}
+.dm-col { display: flex; flex-direction: column; gap: 3px; cursor: pointer; border-radius: 8px; }
+.dm-col.focus { box-shadow: 0 0 0 3px var(--highlight); }
+.dm-col.full { opacity: 0.65; }
+.dm-cell { width: var(--cell); height: var(--cell); border-radius: 8px; background: var(--peer); }
+.dm-grid .tile { font-size: calc(var(--cell) * 0.42); }
+.dm-grid .tile.digits-4 { font-size: calc(var(--cell) * 0.32); }
+.dm-grid .tile.digits-5 { font-size: calc(var(--cell) * 0.26); }
