@@ -1,2 +1,2 @@
 // Bump together with CACHE_VERSION in /sw.js when you deploy changes.
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.9.0';

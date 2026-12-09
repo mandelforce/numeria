@@ -218,6 +218,8 @@ export default {
   'hint.hs.logic': 'Given your bridges, the islands at row {r1}, column {c1} and row {r2}, column {c2} need {k} bridge(s) between them.',
   'hint.hs.other': 'This one needs deeper logic. Put {k} bridge(s) between row {r1}, column {c1} and row {r2}, column {c2}.',
   'hint.hs.wrong': 'There were too many bridges between row {r1}, column {c1} and row {r2}, column {c2}. It is fixed now.',
+  'hint.fm.logic': 'Given the numbers on the board, only {d} fits at row {r}, column {c}: every other number would break a group.',
+  'hint.fm.other': 'This one needs deeper logic. Row {r}, column {c} is {d}.',
   'hint.bn.other': 'This one needs deeper logic. Row {r}, column {c} is {color}.',
   'hint.kk.last': 'It is the last empty cell in its run, so it is the run sum {sum} minus the other digits: {d}.',
   'hint.kk.runs': 'Its two runs together allow only {d} in this cell.',

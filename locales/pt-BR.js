@@ -218,6 +218,8 @@ export default {
   'hint.hs.logic': 'Com as suas pontes, as ilhas da linha {r1}, coluna {c1} e da linha {r2}, coluna {c2} precisam de {k} ponte(s) entre si.',
   'hint.hs.other': 'Esta exige lógica mais profunda. Coloque {k} ponte(s) entre linha {r1}, coluna {c1} e linha {r2}, coluna {c2}.',
   'hint.hs.wrong': 'Havia pontes demais entre linha {r1}, coluna {c1} e linha {r2}, coluna {c2}. Já foi corrigido.',
+  'hint.fm.logic': 'Com os números no tabuleiro, só {d} cabe em linha {r}, coluna {c}: qualquer outro quebraria um grupo.',
+  'hint.fm.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} é {d}.',
   'hint.bn.other': 'Esta exige lógica mais profunda. Linha {r}, coluna {c} é {color}.',
   'hint.kk.last': 'É a última célula vazia da sua sequência, então vale a soma {sum} menos os outros dígitos: {d}.',
   'hint.kk.runs': 'As duas sequências desta célula juntas permitem só o {d}.',

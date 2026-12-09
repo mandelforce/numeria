@@ -17,6 +17,7 @@ import slitherlink from './slitherlink/index.js';
 import minesweeper from './minesweeper/index.js';
 import suguru from './suguru/index.js';
 import hashi from './hashi/index.js';
+import fillomino from './fillomino/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -34,3 +35,4 @@ registerGame(slitherlink);
 registerGame(minesweeper);
 registerGame(suguru);
 registerGame(hashi);
+registerGame(fillomino);
