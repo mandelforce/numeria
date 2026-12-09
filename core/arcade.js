@@ -21,7 +21,7 @@ export function getArcadeStats(gameId, variant) {
 
 // Best score across every board of a game (for the home screen).
 export function getArcadeBest(gameId) {
-  return Math.max(0, ...Object.values(Store.get('arcade', {})[gameId] || {}).map((s) => s.best || 0));
+  return Math.max(0, ...Object.values(Store.get('arcade', {})[gameId] || {}).map((s) => s?.best || 0));
 }
 
 export function recordArcadeStart(gameId, variant) {

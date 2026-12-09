@@ -15,6 +15,16 @@ function currentHashPath() {
   return location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
 }
 
+// A malformed escape such as %E0%A4%A makes decodeURIComponent throw; keep the raw text
+// so the screen rejects it like any other unknown value.
+function safeDecode(seg) {
+  try {
+    return decodeURIComponent(seg);
+  } catch {
+    return seg;
+  }
+}
+
 function match(path) {
   const segs = path.split('/').filter(Boolean);
   for (const r of routes) {
@@ -23,7 +33,7 @@ function match(path) {
     let ok = true;
     for (let i = 0; i < segs.length; i++) {
       const p = r.parts[i];
-      if (p.startsWith(':')) params[p.slice(1)] = decodeURIComponent(segs[i]);
+      if (p.startsWith(':')) params[p.slice(1)] = safeDecode(segs[i]);
       else if (p !== segs[i]) {
         ok = false;
         break;
