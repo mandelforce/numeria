@@ -39,6 +39,7 @@ import game24 from './game24/index.js';
 import countdown from './countdown/index.js';
 import slidepuzzle from './slidepuzzle/index.js';
 import equation from './equation/index.js';
+import bullscows from './bullscows/index.js';
 
 registerGame(sudoku);
 registerGame(kakuro);
@@ -79,3 +80,4 @@ registerGame(game24);
 registerGame(countdown);
 registerGame(slidepuzzle);
 registerGame(equation);
+registerGame(bullscows);

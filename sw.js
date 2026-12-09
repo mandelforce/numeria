@@ -2,7 +2,7 @@
 // When you change any file, bump CACHE_VERSION (and APP_VERSION in core/version.js).
 // Every file the app loads must be listed in ASSETS.
 
-const CACHE_VERSION = 'numeria-v1.15.0';
+const CACHE_VERSION = 'numeria-v1.16.0';
 
 const ASSETS = [
   './',
@@ -100,6 +100,9 @@ const ASSETS = [
   './games/equation/index.js',
   './games/equation/engine.js',
   './games/equation/view.js',
+  './games/bullscows/index.js',
+  './games/bullscows/engine.js',
+  './games/bullscows/view.js',
   './games/countdown/index.js',
   './games/countdown/engine.js',
   './games/dropnumber/index.js',

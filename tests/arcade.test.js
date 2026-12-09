@@ -19,8 +19,8 @@ const legal = (g, s) => (g.actions ? g.actions(s) : DIRS).map((a) => g.move(s, a
 
 test('registry: arcade games are listed apart from puzzle games', () => {
   assert.equal(listPuzzleGames().length, 25);
-  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers', 'numbermatch', 'dropnumber', 'game24', 'countdown', 'slidepuzzle', 'equation']);
-  assert.equal(listGames().length, 38);
+  assert.deepEqual(listArcadeGames().map((g) => g.id), ['merge', 'tens', 'mergeten', 'match4', 'triples', 'tendo', 'closenumbers', 'numbermatch', 'dropnumber', 'game24', 'countdown', 'slidepuzzle', 'equation', 'bullscows']);
+  assert.equal(listGames().length, 39);
   for (const g of listArcadeGames()) {
     assert.equal(g.generatePuzzle, undefined);
     for (const v of g.variants) {
@@ -656,4 +656,98 @@ test('Equation Guess: solving scores more for fewer tries; six misses cost a lif
   assert.equal(overEq(g), true);
   assert.equal(moveEq(g, g.secret), null, 'no guesses after the game is over');
   assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
+});
+
+import { score_ as clues, validGuess, makeSecret as codeFor, init as initBC, move as moveBC, isOver as overBC, MAX_GUESSES as BC_MAX } from '../games/bullscows/engine.js';
+
+test('Bulls and Cows: bulls are right digit and place, cows are right digit in the wrong place', () => {
+  assert.deepEqual(clues('7305', '1234'), { bulls: 0, cows: 1 });
+  assert.deepEqual(clues('7305', '7305'), { bulls: 4, cows: 0 });
+  assert.deepEqual(clues('7305', '5037'), { bulls: 0, cows: 4 });
+  assert.deepEqual(clues('7305', '7350'), { bulls: 2, cows: 2 });
+  assert.deepEqual(clues('1234', '5678'), { bulls: 0, cows: 0 });
+  assert.deepEqual(clues('123', '132'), { bulls: 1, cows: 2 });
+});
+
+test('Bulls and Cows: a guess needs the right length and different digits', () => {
+  assert.equal(validGuess('1234', 4), true);
+  assert.equal(validGuess('0123', 4), true, 'a leading zero is fine');
+  assert.equal(validGuess('1123', 4), false, 'a repeated digit');
+  assert.equal(validGuess('123', 4), false);
+  assert.equal(validGuess('12a4', 4), false);
+  assert.equal(validGuess(1234, 4), false);
+  for (const len of [3, 4, 5]) for (let k = 0; k < 30; k++) {
+    const c = codeFor(len, 9, k);
+    assert.equal(c.length, len);
+    assert.equal(new Set(c).size, len, 'the code has different digits');
+    assert.equal(validGuess(c, len), true);
+    assert.equal(codeFor(len, 9, k), c, 'same seed, same code');
+  }
+});
+
+test('Bulls and Cows: solving scores more for fewer guesses; a full set of misses costs a life; three lives end the game', () => {
+  const s = initBC('4', 11);
+  assert.equal(moveBC(s, '1123'), null, 'repeated digit, no guess used');
+  assert.equal(moveBC(s, '12'), null);
+  const win = moveBC(s, s.secret);
+  assert.equal(win.last.kind, 'solved');
+  assert.equal(win.score, 100 + 25 * (BC_MAX[4] - 1), 'cracked on the first guess');
+  assert.notEqual(win.secret, s.secret);
+  const wrong = ['1234', '5678'].find((g) => g !== s.secret);
+  const one = moveBC(s, wrong);
+  assert.equal(one.guesses.length, 1);
+  assert.deepEqual({ bulls: one.guesses[0].bulls, cows: one.guesses[0].cows }, clues(s.secret, wrong));
+  let t = s;
+  for (let k = 0; k < BC_MAX[4]; k++) t = moveBC(t, wrong);
+  assert.equal(t.lives, 2);
+  assert.equal(t.last.kind, 'failed');
+  assert.equal(t.last.answer, s.secret);
+  let g = s;
+  for (let life = 0; life < 3; life++) for (let k = 0; k < BC_MAX[4]; k++) g = moveBC(g, g.secret === wrong ? '9876' : wrong);
+  assert.equal(overBC(g), true);
+  assert.equal(moveBC(g, g.secret), null);
+});
+
+test('Bulls and Cows: the guess limit is fair, because a sensible player can crack every code within it', () => {
+  // the player always guesses a code that agrees with every clue so far
+  const every = (len) => {
+    const out = [];
+    const rec = (prefix) => { if (prefix.length === len) return out.push(prefix); for (const d of '0123456789') if (!prefix.includes(d)) rec(prefix + d); };
+    rec('');
+    return out;
+  };
+  for (const len of [3, 4]) {
+    const all = every(len);
+    let worst = 0, total = 0;
+    for (const secret of all) {
+      let candidates = all, tries = 0;
+      for (;;) {
+        const guess = candidates[0];
+        tries++;
+        if (guess === secret) break;
+        const clue = clues(secret, guess);
+        candidates = candidates.filter((c) => { const r = clues(c, guess); return r.bulls === clue.bulls && r.cows === clue.cows; });
+      }
+      worst = Math.max(worst, tries);
+      total += tries;
+    }
+    assert.ok(worst <= BC_MAX[len], `${len} digits: the worst code needs ${worst} guesses, the limit is ${BC_MAX[len]}`);
+    assert.ok(total / all.length < BC_MAX[len] - 1.5, `${len} digits: an average code needs ${(total / all.length).toFixed(2)} guesses`);
+  }
+  // five digits: a sample of codes
+  const all5 = [];
+  const rec = (p) => { if (p.length === 5) return all5.push(p); for (const d of '0123456789') if (!p.includes(d)) rec(p + d); };
+  rec('');
+  for (let k = 0; k < 25; k++) {
+    const secret = all5[(k * 1213) % all5.length];
+    let candidates = all5, tries = 0;
+    for (;;) {
+      const guess = candidates[0];
+      tries++;
+      if (guess === secret) break;
+      const clue = clues(secret, guess);
+      candidates = candidates.filter((c) => { const r = clues(c, guess); return r.bulls === clue.bulls && r.cows === clue.cows; });
+    }
+    assert.ok(tries <= BC_MAX[5], `5 digits: code ${secret} needs ${tries} guesses`);
+  }
 });
