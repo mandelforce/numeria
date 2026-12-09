@@ -15,7 +15,12 @@ export function FindNumScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
   let wrongTimer = null;
 
   const found = () => state.cells.reduce((s, c) => s + (c.v === 1 ? 1 : 0), 0);
-  const nextNum = () => found() + 1;
+  // The smallest number not found yet. Not found() + 1: undo can take back a number found
+  // before a hinted one, which stays found because hints cannot be undone.
+  const nextNum = () => {
+    for (let k = 0; k < total; k++) if (state.cells[solution[k]].v !== 1) return k + 1;
+    return total + 1;
+  };
 
   const board = h('div', { class: 'fn-board', role: 'grid', 'aria-label': api.t('findnum.boardLabel'), style: { '--n': SIDE } });
   const cellEls = [];
@@ -30,6 +35,12 @@ export function FindNumScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
     e.preventDefault();
     tap(pageStart() + Number(cell.dataset.j));
   });
+  // Enter or Space on a focused cell (a click with no pointer behind it).
+  board.addEventListener('click', (e) => {
+    const cell = e.target.closest('.fn-cell');
+    if (!cell || e.detail !== 0) return;
+    tap(pageStart() + Number(cell.dataset.j));
+  });
   boardEl.append(board);
 
   const target = h('span', { class: 'fn-target-num mono-nums' });
@@ -38,7 +49,10 @@ export function FindNumScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
     h('span', { class: 'fn-target-label' }, api.t('findnum.find')), target, pageText);
   controlsEl.append(bar);
 
-  const pageStart = () => Math.min(found(), total - 1) - (Math.min(found(), total - 1) % PAGE);
+  const pageStart = () => {
+    const k = Math.min(nextNum() - 1, total - 1);
+    return k - (k % PAGE);
+  };
 
   function tap(i) {
     const cell = state.cells[i];
@@ -65,8 +79,17 @@ export function FindNumScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
 
   const isSolved = () => found() === total;
 
-  // A tap game: nothing to type.
-  const onKey = () => false;
+  // Keyboard: the arrows move focus over the cells; Enter or Space taps the focused one (a button click).
+  function onKey(e) {
+    const moves = { ArrowUp: -SIDE, ArrowDown: SIDE, ArrowLeft: -1, ArrowRight: 1 };
+    if (!(e.key in moves)) return false;
+    const at = cellEls.indexOf(document.activeElement);
+    let j = at < 0 ? 0 : at + moves[e.key];
+    if (at >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && Math.floor(j / SIDE) !== Math.floor(at / SIDE)) j = at;
+    if (j < 0 || j >= PAGE) j = at;
+    cellEls[j].focus();
+    return true;
+  }
 
   function render() {
     const start = pageStart();
@@ -89,7 +112,7 @@ export function FindNumScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
       el.disabled = false;
     }
     const f = found();
-    target.textContent = f >= total ? '✓' : String(f + 1);
+    target.textContent = f >= total ? '✓' : String(nextNum());
     pageText.textContent = pages > 1 ? api.t('findnum.page', { n: Math.floor(start / PAGE) + 1, of: pages }) : '';
   }
 

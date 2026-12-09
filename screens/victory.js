@@ -31,9 +31,9 @@ export function showVictory({ ms, mistakes, hints, autoCheck, isBest, unlocked, 
     dismissible: false,
     body,
     actions: [
-      { label: t('victory.next'), variant: 'primary', svg: ICONS.plus, onClick: onNext },
-      { label: t('victory.levels'), variant: 'secondary', onClick: onLevels },
+      onNext && { label: t('victory.next'), variant: 'primary', svg: ICONS.plus, onClick: onNext },
+      { label: t('victory.levels'), variant: onNext ? 'secondary' : 'primary', onClick: onLevels },
       { label: t('victory.home'), variant: 'ghost', onClick: onHome },
-    ],
+    ].filter(Boolean),
   });
 }

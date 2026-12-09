@@ -2,13 +2,14 @@
 // The game supplies pure rules (init, move, isOver, score) and a view; this file owns score and best,
 // limited undo, pause menu, auto-save, game over and the stats. Contract: core/registry.js.
 
-import { h, icon } from '../utils/dom.js';
+import { h, icon, formatTime } from '../utils/dom.js';
 import { t, has } from '../core/i18n.js';
 import { getGame, gameName } from '../core/registry.js';
 import { loadSession, saveSession, clearSession, newSession } from '../core/session.js';
 import { getArcadeStats, noteArcadeScore, recordArcadeStart, recordArcadeEnd } from '../core/arcade.js';
 import { getSettings, onSettingsChange } from '../core/settings.js';
 import { haptic } from '../core/haptics.js';
+import { Timer } from '../core/timer.js';
 import { randomSeed } from '../utils/random.js';
 import { navigate, replaceQuiet } from '../app/router.js';
 import { topBar, iconButton, toolButton, showSheet, confirmDialog, toast } from '../components/ui.js';
@@ -90,6 +91,9 @@ export function ArcadeMenuScreen(root, { id }) {
 }
 
 // ---------- play ----------
+// Moves that show the round's answer; undo must not reach back past them.
+const REVEALS = new Set(['skip', 'failed']);
+
 export function ArcadePlayScreen(root, { id, level }) {
   const game = getGame(id);
   const screen = h('main', { class: 'screen play arcade' });
@@ -130,13 +134,30 @@ export function ArcadePlayScreen(root, { id, level }) {
     let menuSheet = null;
     let overSheet = null;
     let saveTimer = null;
+    let overTimer = null;
     const previousBest = session.bestAtStart ?? getArcadeStats(id, variant).best;
+    let shownBest = previousBest;
 
     const scoreText = h('span', { class: 'mono-nums' });
     const bestText = h('span', { class: 'mono-nums' });
+    // A timed variant (game.timeLimit(variant) in seconds) ends when the clock runs out. The time used is
+    // saved with the session; undo does not give time back, and the clock stops in the menu and in the background.
+    const limitMs = (game.timeLimit ? game.timeLimit(variant) : 0) * 1000;
+    const timeText = h('span', { class: 'mono-nums' });
+    const timeBox = limitMs ? h('div', { class: 'stat stat-time', 'aria-label': t('arcade.time') }, icon(ICONS.clock), timeText) : null;
     const status = h('div', { class: 'status-row' },
       h('div', { class: 'stat' }, h('span', { class: 'stat-label' }, t('arcade.score')), scoreText),
+      timeBox,
       h('div', { class: 'stat' }, h('span', { class: 'stat-label' }, t('arcade.bestLabel')), bestText));
+    const clock = limitMs ? new Timer(session.timeUsed || 0, (ms) => {
+      const left = Math.max(0, limitMs - ms);
+      timeText.textContent = formatTime(Math.ceil(left / 1000) * 1000);
+      timeBox.classList.toggle('is-low', left <= 10000);
+      if (left <= 0 && !over) finish(true);
+    }) : null;
+    const runClock = () => {
+      if (clock && !over && !menuSheet && !document.hidden) clock.start();
+    };
     const boardEl = h('div', { class: 'board-slot' });
     const boardWrap = h('div', { class: 'board-wrap' }, boardEl);
     const undoBtn = toolButton({ svg: ICONS.undo, label: t('play.undo'), onClick: undo, badge: String(MAX_UNDOS) });
@@ -164,7 +185,7 @@ export function ArcadePlayScreen(root, { id, level }) {
     resize();
 
     function snapshot() {
-      return { ...session, state };
+      return clock ? { ...session, state, timeUsed: Math.round(clock.get()) } : { ...session, state };
     }
     function save() {
       if (over) return;
@@ -178,7 +199,9 @@ export function ArcadePlayScreen(root, { id, level }) {
     function updateStatus() {
       const s = game.score(state);
       scoreText.textContent = String(s);
-      bestText.textContent = String(Math.max(previousBest, s));
+      // noteArcadeScore has already saved the best, so an undo must not make it look lower.
+      shownBest = Math.max(shownBest, s);
+      bestText.textContent = String(shownBest);
       const left = MAX_UNDOS - session.undosUsed;
       undoBtn.setBadge(String(left));
       undoBtn.disabled = over || left <= 0 || !session.undo.length;
@@ -190,11 +213,12 @@ export function ArcadePlayScreen(root, { id, level }) {
       if (over || menuSheet) return false;
       const next = game.move(state, action);
       if (!next) return false;
-      session.undo = [...session.undo, state].slice(-MAX_UNDOS);
+      // After a move that shows the answer (a skipped or failed round), undo would give it back.
+      session.undo = REVEALS.has(next.last?.kind) ? [] : [...session.undo, state].slice(-MAX_UNDOS);
       state = next;
       haptic('tap');
       view.render(state);
-      noteArcadeScore(id, variant, game.score(state), extraOf(game, state));
+      noteArcadeScore(id, variant, game.score(state), extraOf(game, state), !!game.extraLow);
       updateStatus();
       if (game.isOver(state)) finish();
       else scheduleSave();
@@ -207,23 +231,24 @@ export function ArcadePlayScreen(root, { id, level }) {
       session.undo = session.undo.slice(0, -1);
       session.undosUsed += 1;
       haptic('tap');
-      view.render({ ...state, last: { ...state.last, milestone: false } });
+      view.render({ ...state, last: { ...state.last, milestone: false, replay: true } });
       updateStatus();
       scheduleSave();
     }
 
-    function finish() {
+    function finish(timeUp = false) {
       over = true;
+      if (clock) clock.pause();
       clearTimeout(saveTimer);
       clearSession(id);
       const s = game.score(state);
       const extra = extraOf(game, state);
-      const { isBest } = recordArcadeEnd(id, variant, { score: s, extra, previousBest });
+      const { isBest } = recordArcadeEnd(id, variant, { score: s, extra, previousBest, extraLow: !!game.extraLow });
       haptic('success');
       updateStatus();
-      setTimeout(() => {
+      overTimer = setTimeout(() => {
         overSheet = showSheet({
-          title: t(game.overKey || 'arcade.over'), // a game that ends by being solved can say so
+          title: t(timeUp ? 'arcade.timeUp' : game.overKey || 'arcade.over'), // a game that ends by being solved can say so
           className: 'sheet-victory',
           dismissible: false,
           body: h('div', { class: 'victory' },
@@ -233,7 +258,7 @@ export function ArcadePlayScreen(root, { id, level }) {
               game.extra ? h('div', { class: 'v-stat' }, h('span', { class: 'v-value' }, String(extra)), h('span', { class: 'v-label' }, t(`${id}.extra`))) : null),
             isBest ? h('p', { class: 'v-note v-best' }, t('arcade.newBest')) : null),
           actions: [
-            { label: t('arcade.playAgain'), variant: 'primary', svg: ICONS.plus, onClick: () => navigate(`play/${id}/${variant}`) },
+            { label: t('arcade.playAgain'), variant: 'primary', svg: ICONS.plus, onClick: () => navigate(`play/${id}/${variant}`, { replace: true }) },
             { label: t('arcade.chooseBoard'), variant: 'secondary', onClick: () => navigate(`game/${id}`) },
             { label: t('victory.home'), variant: 'ghost', onClick: () => navigate('') },
           ],
@@ -243,6 +268,7 @@ export function ArcadePlayScreen(root, { id, level }) {
 
     function openMenu() {
       if (over || menuSheet) return;
+      if (clock) clock.pause();
       save();
       const rules = t(`${id}.rules`);
       menuSheet = showSheet({
@@ -260,12 +286,15 @@ export function ArcadePlayScreen(root, { id, level }) {
               if (!ok) return false;
               over = true; // stops the discarded game from being saved again
               clearSession(id);
-              navigate(`play/${id}/${variant}`);
+              navigate(`play/${id}/${variant}`, { replace: true });
             },
           },
           { label: t('play.quit'), variant: 'ghost', svg: ICONS.exit, onClick: quit },
         ],
-        onClose: () => { menuSheet = null; },
+        onClose: () => {
+          menuSheet = null;
+          runClock();
+        },
       });
     }
 
@@ -282,19 +311,33 @@ export function ArcadePlayScreen(root, { id, level }) {
       if (mod || e.altKey) return;
       if (key === 'p' || e.key === 'Escape') { e.preventDefault(); openMenu(); return; }
       if (key === 'u') { undo(); return; }
+      // Space or Enter on a focused button presses that button, not the board's cursor cell.
+      if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button')) return;
       if (view.onKey && view.onKey(e)) e.preventDefault();
     }
-    const onHide = () => { if (document.hidden) save(); };
+    const onHide = () => {
+      if (document.hidden) {
+        if (clock) clock.pause();
+        save();
+      } else runClock();
+    };
     const offSettings = onSettingsChange(() => view.render(state));
     document.addEventListener('keydown', onKey);
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('pagehide', save);
 
-    view.render({ ...state, last: { ...state.last, milestone: false } });
+    view.render({ ...state, last: { ...state.last, milestone: false, replay: true } });
     updateStatus();
+    if (clock) {
+      clock.tick(true);
+      runClock();
+    }
 
     return function teardownGame() {
+      clearTimeout(overTimer);
+      if (clock) clock.pause();
       save();
+      if (clock) clock.destroy();
       clearTimeout(saveTimer);
       ro.disconnect();
       offSettings();

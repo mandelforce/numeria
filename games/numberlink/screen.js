@@ -4,9 +4,10 @@ import { h } from '../../utils/dom.js';
 // puzzle.solution[i] is the colour that cell i ends up with. Press a numbered end (or the loose end of a path) and drag
 // through touching cells to draw. Drag back over your path to shorten it; cross another path to cut it. A whole drag is
 // one move for undo. Tap a coloured cell to wipe that path.
+// Keyboard: arrows move, Space or Enter on an end starts a path, arrows draw it, Space or Enter ends it.
 
 export const COLORS = ['#E5484D', '#3B82F6', '#3FB950', '#F5832A', '#8B5CF6', '#F472B6', '#38BDF8', '#A16207', '#A3D95B', '#FFD43B', '#9AA5BD', '#1B2A4E'];
-const DARK_TEXT = new Set([3, 6, 7, 9, 10, 11]); // colours (1-based) light enough for dark numbers
+const DARK_TEXT = new Set([3, 4, 6, 7, 9, 10, 11]); // colours (1-based) light enough for dark numbers
 
 export function NumberLinkScreen({ puzzle, savedState, api, boardEl }) {
   const { n, ends, solution } = puzzle;
@@ -153,6 +154,18 @@ export function NumberLinkScreen({ puzzle, savedState, api, boardEl }) {
       return render();
     }
     const onPath = new Set(path);
+    // A path can be drawn from both ends to meet in the middle: unless this drag reached the
+    // other end, keep the cells already chained to it.
+    const keep = new Set();
+    let other = -1;
+    for (let i = 0; i < total && other < 0; i++) if (i !== path[0] && isEnd(i) && state.cells[i].c === color) other = i;
+    if (other >= 0 && path[path.length - 1] !== other) {
+      const queue = [other];
+      keep.add(other);
+      for (let k = 0; k < queue.length; k++) {
+        for (const j of nbrs(queue[k])) if (!keep.has(j) && !onPath.has(j) && state.cells[j].c === color) { keep.add(j); queue.push(j); }
+      }
+    }
     const patches = [];
     let mistake = false;
     for (let i = 0; i < total; i++) {
@@ -163,7 +176,7 @@ export function NumberLinkScreen({ puzzle, savedState, api, boardEl }) {
           patches.push({ i, before: cell, after: { c: color } });
           if (solution[i] !== color) mistake = true;
         }
-      } else if (cell.c === color) patches.push({ i, before: cell, after: { c: 0 } });
+      } else if (cell.c === color && !keep.has(i)) patches.push({ i, before: cell, after: { c: 0 } });
     }
     if (patches.length) api.commit(patches, { mistake });
     else render();
@@ -203,10 +216,56 @@ export function NumberLinkScreen({ puzzle, savedState, api, boardEl }) {
     return true;
   }
 
+  // Keyboard drawing: Space or Enter on a numbered end (or a path's loose end) starts a path, the arrows
+  // draw it like a drag, and Space or Enter ends it as one move.
+  function startKeyDraw() {
+    const cell = state.cells[sel];
+    if (!cell.c || cell.locked) return;
+    let path;
+    if (isEnd(sel)) path = [sel];
+    else {
+      const route = routeFromEnd(sel, cell.c);
+      if (!route) return;
+      path = route;
+    }
+    gesture = { pointerId: 'key', color: cell.c, path, moved: false };
+    api.haptic('select');
+    render();
+  }
+
   function onKey(e) {
     const k = e.key;
     const r = rowOf(sel);
     const c = colOf(sel);
+    const drawing = gesture && gesture.pointerId === 'key';
+    if (drawing) {
+      const steps = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+      if (steps[k]) {
+        const last = gesture.path[gesture.path.length - 1];
+        const nr = rowOf(last) + steps[k][0];
+        const nc = colOf(last) + steps[k][1];
+        if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+          step(nr * n + nc);
+          gesture.moved = true;
+          sel = gesture.path[gesture.path.length - 1];
+          render();
+        }
+        return true;
+      }
+      if (k === ' ' || k === 'Enter') {
+        if (gesture.moved) finish();
+        else {
+          gesture = null;
+          render();
+        }
+        return true;
+      }
+      return true;
+    }
+    if (k === ' ' || k === 'Enter') {
+      startKeyDraw();
+      return true;
+    }
     const moves = { ArrowUp: [(r + n - 1) % n, c], ArrowDown: [(r + 1) % n, c], ArrowLeft: [r, (c + n - 1) % n], ArrowRight: [r, (c + 1) % n] };
     if (moves[k]) {
       sel = moves[k][0] * n + moves[k][1];

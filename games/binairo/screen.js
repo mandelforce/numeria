@@ -1,4 +1,5 @@
 import { h } from '../../utils/dom.js';
+import { createSettle } from '../../utils/settle.js';
 import { propagate } from './solver.js';
 import { explainBinairo } from './explain.js';
 
@@ -56,16 +57,20 @@ export function BinairoScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
     cycle(i);
   }
 
+  // A light disc is reached through dark (empty → dark → light): see utils/settle.js.
+  const settle = createSettle({ api, cells: () => state.cells, isWrong: (i) => state.cells[i].v !== 0 && state.cells[i].v !== solution[i] });
+
   function cycle(i) {
     const cell = state.cells[i];
     const v = (cell.v + 1) % 3;
-    api.commit([{ i, before: cell, after: { v } }], { mistake: v !== 0 && v !== solution[i] });
+    const wrong = v !== 0 && v !== solution[i];
+    api.commit([{ i, before: cell, after: { v } }], { mistake: settle.step(i, wrong, (v + 1) % 3 === solution[i]) });
   }
 
   function setValue(v) {
     const cell = state.cells[sel];
     if (!editable(cell) || cell.v === v) return;
-    api.commit([{ i: sel, before: cell, after: { v } }], { mistake: v !== 0 && v !== solution[sel] });
+    api.commit([{ i: sel, before: cell, after: { v } }], { mistake: settle.step(sel, v !== 0 && v !== solution[sel], false) });
   }
 
   // Fix a wrong disc first; otherwise reveal one the rules already force
@@ -179,5 +184,5 @@ export function BinairoScreen({ puzzle, savedState, api, boardEl, controlsEl }) 
     info.querySelector('.bn-col').textContent = api.t('binairo.colInfo', { k: c + 1, ...lineCounts(colCells), half });
   }
 
-  return { state, render, hint, isSolved, onKey, destroy() {} };
+  return { state, render, hint, isSolved, onKey, destroy() { settle.destroy(); } };
 }

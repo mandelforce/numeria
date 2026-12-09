@@ -29,6 +29,7 @@ have exactly one solution. Arcade games are the exception: they are endless and 
   Every random spawn comes from the saved seed and move count (`utils/slide.js`), so resume and undo replay
   exactly. Arcade games are left out of the daily puzzle, achievements and share codes (`listPuzzleGames`).
   `components/tile-board.js` (swipe and tap input) and `utils/swipe.js` are shared by the arcade games that play on a square board (Number Match has its own scrolling board). The board edge is `--bs`, so a game can shrink it to make room.
+  A tap-only tile board (onCell, no onDir) has a keyboard cursor: pass `onKey: board.onKey` from the view.
   An action can be a direction, a cell index or `[from, to]`; `act()` returns false for an illegal one.
   Give a module an optional `actions(state)` so the tests can play it. A game that ends by being solved (Slide Puzzle)
   sets `overKey` for its game-over title; the shell sets `--board-w` and `--board-h` for layouts taller than a square
@@ -39,6 +40,8 @@ have exactly one solution. Arcade games are the exception: they are endless and 
 - `utils/arith.js` and `utils/arith-engine.js` are the exact-fraction arithmetic, solver and round engine shared by the
   24 Game and Countdown; `components/arith-view.js` is their screen. Each game only supplies `makeRound`.
 - `utils/sums.js` has the digit-set and sum helpers shared by Kakuro and Killer Sudoku.
+- `utils/settle.js` decides mistakes for tap-to-cycle cells (Binairo, Hitori, Light Up, Tents, Nurikabe, Kakurasu,
+  Slitherlink): a step through a wrong state counts only if the player leaves the cell on it.
 - `styles/main.css` holds all styles. Colors are tokens on `:root`, overridden for
   `data-theme="dark"` and `data-contrast="high"`.
 

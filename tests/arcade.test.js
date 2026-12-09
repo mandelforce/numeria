@@ -751,3 +751,44 @@ test('Bulls and Cows: the guess limit is fair, because a sensible player can cra
     assert.ok(tries <= BC_MAX[5], `5 digits: code ${secret} needs ${tries} guesses`);
   }
 });
+
+test('sliding games refuse an unknown direction instead of sliding down', () => {
+  for (const [id, init, move, variant] of [['merge', initMerge, moveMerge, '4'], ['tens', initTens, moveTens, '5'], ['triples', initTriples, moveTriples, '4']]) {
+    const state = init(variant, 7);
+    for (const bad of [null, 'foo', 0, ['down']]) assert.equal(move(state, bad), null, `${id} accepted ${JSON.stringify(bad)}`);
+  }
+});
+
+test('Close Numbers lists no actions once its moves are used up', () => {
+  assert.deepEqual(actionsCN({ ...initCN('5', 3), movesLeft: 0 }), []);
+});
+
+test('a lower-is-better extra keeps the lowest finished run', async () => {
+  const { Store } = await import('../core/storage.js');
+  const { noteArcadeScore, recordArcadeEnd, getArcadeStats } = await import('../core/arcade.js');
+  Store.remove('arcade');
+  noteArcadeScore('slidepuzzle', '3', 0, 120, true); // moves while playing are not a best
+  assert.equal(getArcadeStats('slidepuzzle', '3').bestExtra, 0);
+  recordArcadeEnd('slidepuzzle', '3', { score: 500, extra: 40, previousBest: 0, extraLow: true });
+  recordArcadeEnd('slidepuzzle', '3', { score: 400, extra: 60, previousBest: 500, extraLow: true });
+  assert.equal(getArcadeStats('slidepuzzle', '3').bestExtra, 40);
+  recordArcadeEnd('merge', '4', { score: 10, extra: 64, previousBest: 0 });
+  recordArcadeEnd('merge', '4', { score: 10, extra: 32, previousBest: 10 });
+  assert.equal(getArcadeStats('merge', '4').bestExtra, 64);
+});
+
+test('Merge Ten timed: a 5 x 5 board with a 5-minute limit, and never over by itself', () => {
+  const g = getGame('mergeten');
+  assert.ok(g.variants.includes('timed'));
+  assert.equal(g.timeLimit('timed'), 300);
+  assert.equal(g.timeLimit('5'), 0);
+  let s = initTen('timed', 5);
+  assert.equal(s.n, 5);
+  assert.equal(s.board.length, 25);
+  for (let k = 0; k < 300; k++) {
+    const a = g.actions(s);
+    assert.ok(a.length, 'a move always exists');
+    s = moveTen(s, a[k % a.length]);
+  }
+  assert.equal(overTen(s), false);
+});

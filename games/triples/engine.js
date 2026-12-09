@@ -69,6 +69,7 @@ function step(board, n, dir) {
 }
 
 export function move(state, dir) {
+  if (!DIRS.includes(dir)) return null; // slideLines treats any other value as 'down'
   const { n } = state;
   const res = step(state.board, n, dir);
   if (!res) return null;

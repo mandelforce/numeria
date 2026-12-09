@@ -63,6 +63,7 @@ globalThis.document = {
 };
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 globalThis.requestAnimationFrame = (fn) => fn();
+globalThis.ResizeObserver = class { observe() {} disconnect() {} };
 
 const { listPuzzleGames: listGames } = await import('../games/index.js').then(() => import('../core/registry.js'));
 const { DEFAULT_SETTINGS } = await import('../core/settings.js');

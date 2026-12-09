@@ -29,6 +29,16 @@ export function EquationView({ boardEl, api, act, variant }) {
     h('div', { class: 'eq-krow' }, del, enter));
   boardEl.replaceChildren(h('div', { class: 'eq-wrap' }, rowsEl, note, keypad));
 
+  // Cells are sized by width; on a short screen six rows of them would spill over the score and
+  // the keypad, so also cap a cell by the height the rows actually get.
+  const fit = () => {
+    const height = rowsEl.clientHeight;
+    const gap = parseFloat(getComputedStyle(rowsEl).rowGap) || 0;
+    if (height > 0) rowsEl.style.setProperty('--cell-max', `${Math.max(16, Math.floor((height - (MAX_GUESSES - 1) * gap) / MAX_GUESSES))}px`);
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(rowsEl);
+
   function press(k) {
     if (!current || current.lives <= 0) return;
     if (k === 'del') typed = typed.slice(0, -1);
@@ -100,10 +110,13 @@ export function EquationView({ boardEl, api, act, variant }) {
       typed = '';
       note.textContent = '';
       draw();
-      const kind = state.last.kind;
+      const kind = state.last.replay ? '' : state.last.kind;
       if (prev && kind === 'solved') api.toast(api.t('equation.solved', { tries: state.last.tries }));
       else if (prev && kind === 'failed') api.toast(api.t('equation.failed', { answer: state.last.answer.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−') }), { duration: 7000 });
     },
     onKey,
+    destroy() {
+      ro.disconnect();
+    },
   };
 }

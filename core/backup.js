@@ -35,6 +35,6 @@ export function restoreBackup(text) {
   const { data } = parseBackup(text);
   const keys = Object.keys(data).filter((k) => /^[\w:.-]+$/.test(k));
   for (const key of Store.keys()) Store.remove(key);
-  for (const key of keys) Store.set(key, data[key]);
+  for (const key of keys) if (data[key] !== null && data[key] !== undefined) Store.set(key, data[key]);
   return keys.length;
 }

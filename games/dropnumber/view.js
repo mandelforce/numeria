@@ -74,7 +74,7 @@ export function DropNumberView({ boardEl, api, act, variant }) {
     render(state) {
       current = state;
       draw();
-      if (state.last.chain >= 3) api.toast(api.t('dropnumber.chain', { n: state.last.chain }));
+      if (state.last.chain >= 3 && !state.last.replay) api.toast(api.t('dropnumber.chain', { n: state.last.chain }));
     },
     onKey,
   };

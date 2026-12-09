@@ -57,6 +57,19 @@ export function TendoView({ boardEl, api, act, variant }) {
       drawTray();
       if (state.last.cleared.length) board.flash();
     },
+    // Keyboard: the number keys pick a die from the tray, the arrows and Space or Enter place it.
+    onKey(e) {
+      const t = Number(e.key) - 1;
+      if (current && Number.isInteger(t) && t >= 0 && t < current.tray.length && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (current.tray[t]) {
+          sel = t;
+          api.haptic('select');
+          drawTray();
+        }
+        return true;
+      }
+      return board.onKey(e);
+    },
     destroy: board.destroy,
   };
 }

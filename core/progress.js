@@ -42,7 +42,8 @@ export function isUnlocked(gameId, level) {
   const idx = LEVELS.indexOf(level);
   if (idx <= 0) return idx === 0;
   if (getSettings().unlockAll) return true;
-  return getLevelStats(gameId, LEVELS[idx - 1]).won >= WINS_TO_UNLOCK;
+  // The level below must itself be open: wins from share codes and dailies can land on a locked level.
+  return isUnlocked(gameId, LEVELS[idx - 1]) && getLevelStats(gameId, LEVELS[idx - 1]).won >= WINS_TO_UNLOCK;
 }
 
 export function recordStart(gameId, level) {
@@ -52,7 +53,7 @@ export function recordStart(gameId, level) {
 }
 
 // Returns { stats, isBest, unlocked } where unlocked is the newly opened level or null.
-export function recordWin(gameId, level, { ms, mistakes, hints }) {
+export function recordWin(gameId, level, { ms, mistakes, hints, autoCheck = true }) {
   const idx = LEVELS.indexOf(level);
   const next = LEVELS[idx + 1];
   const nextWasUnlocked = next ? isUnlocked(gameId, next) : true;
@@ -62,7 +63,8 @@ export function recordWin(gameId, level, { ms, mistakes, hints }) {
     s.totalMs += ms;
     s.mistakes += mistakes;
     s.hints += hints;
-    if (mistakes === 0 && hints === 0) s.perfect += 1;
+    // Without auto-check mistakes are not counted, so such a win cannot be called perfect.
+    if (autoCheck && mistakes === 0 && hints === 0) s.perfect += 1;
     if (s.bestMs === null || ms < s.bestMs) {
       isBest = s.won > 1 || s.bestMs !== null;
       s.bestMs = ms;
@@ -72,9 +74,11 @@ export function recordWin(gameId, level, { ms, mistakes, hints }) {
   return { stats, isBest, unlocked };
 }
 
+// Keeps the daily streak and its calendar on purpose; the picture collection goes with the statistics.
 export function resetProgress() {
   Store.remove('progress');
   Store.remove('arcade');
+  Store.remove('gallery');
   for (const key of Store.keys()) {
     if (key.startsWith('session:')) Store.remove(key);
   }

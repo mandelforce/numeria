@@ -1,7 +1,8 @@
+import { sizeOf } from './engine.js';
 import { createTileBoard } from '../../components/tile-board.js';
 
 export function MergeTenView({ boardEl, api, act, variant }) {
-  const n = Number(variant);
+  const n = sizeOf(variant);
   const board = createTileBoard({
     n,
     label: api.t('mergeten.boardLabel', { n }),
@@ -17,6 +18,7 @@ export function MergeTenView({ boardEl, api, act, variant }) {
       board.render(state.board, { spawn: state.last.spawn, hit: state.last.merged });
       if (state.last.milestone) api.toast(api.t('mergeten.reached'));
     },
+    onKey: board.onKey,
     destroy: board.destroy,
   };
 }

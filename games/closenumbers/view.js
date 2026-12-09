@@ -55,11 +55,12 @@ export function CloseNumbersView({ boardEl, api, act, variant }) {
       current = state;
       sel = -1;
       draw();
-      if (state.last.newRound) {
+      if (state.last.newRound && !state.last.replay) {
         board.flash();
         api.toast(api.t('closenumbers.solved'));
       }
     },
+    onKey: board.onKey,
     destroy: board.destroy,
   };
 }

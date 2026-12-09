@@ -1,4 +1,5 @@
 import { h } from '../../utils/dom.js';
+import { createSettle } from '../../utils/settle.js';
 
 // Cell state: { v: 0 plain | 1 shaded | 2 marked empty, fixed?: given, locked?: from a hint }
 // puzzle.solution[i] is 1 where the cell must be shaded. Tap a cell to cycle plain, shaded, marked empty.
@@ -61,13 +62,19 @@ export function KakurasuScreen({ puzzle, savedState, api, boardEl }) {
       api.haptic('select');
     }
     if (frozen(state.cells[i])) return render();
-    set(i, (state.cells[i].v + 1) % 3);
+    set(i, (state.cells[i].v + 1) % 3, true);
   }
 
-  function set(i, v) {
+  // A tap on a cell whose answer is the second mark passes the first one: see utils/settle.js.
+  const settle = createSettle({ api, cells: () => state.cells, isWrong: (i) => {
+    const v = state.cells[i].v;
+    return (v === 1 && !solution[i]) || (v === 2 && !!solution[i]);
+  } });
+
+  function set(i, v, cycling = false) {
     const cell = state.cells[i];
     if (frozen(cell) || cell.v === v) return;
-    api.commit([{ i, before: cell, after: { v } }], { mistake: (v === 1 && !solution[i]) || (v === 2 && !!solution[i]) });
+    api.commit([{ i, before: cell, after: { v } }], { mistake: settle.step(i, (v === 1 && !solution[i]) || (v === 2 && !!solution[i]), cycling && v === 1 && !solution[i]) });
   }
 
   // Fix a wrong mark first, otherwise shade the needed cell in the line with the fewest left to find.
@@ -105,7 +112,7 @@ export function KakurasuScreen({ puzzle, savedState, api, boardEl }) {
       return true;
     }
     if (k === ' ' || k === 'Enter') {
-      if (!frozen(state.cells[sel])) set(sel, (state.cells[sel].v + 1) % 3);
+      if (!frozen(state.cells[sel])) set(sel, (state.cells[sel].v + 1) % 3, true);
       return true;
     }
     if (k === 'Backspace' || k === 'Delete') {
@@ -155,5 +162,5 @@ export function KakurasuScreen({ puzzle, savedState, api, boardEl }) {
     }
   }
 
-  return { state, render, hint, isSolved, onKey, destroy() {} };
+  return { state, render, hint, isSolved, onKey, destroy() { settle.destroy(); } };
 }

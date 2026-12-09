@@ -189,6 +189,9 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
 
     const filledPeers = (i) => peers[i].reduce((n, p) => n + (state.cells[p].v ? 1 : 0), 0);
 
+    // Killer: the last empty cell of a cage whose other cells are right is forced by the cage sum.
+    const cageForced = (i) => !!cages && !state.cells[i].v && cages[cageOf[i]].cells.every((j) => j === i || state.cells[j].v === solution[j]);
+
     function hint() {
       const wrongOrEmpty = (i) => editable(state.cells[i]) && state.cells[i].v !== solution[i];
       let target = wrongOrEmpty(sel) ? sel : -1;
@@ -200,13 +203,15 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
         // Among empty cells, prefer ones a named technique (single) can explain.
         const values = state.cells.map((x) => x.v);
         const easy = (i) => (state.cells[i].v || explainPlacement(values, i, solution[i]).kind === 'other' ? 0 : 1);
-        options.sort((a, b) => (state.cells[b].v ? 1 : 0) - (state.cells[a].v ? 1 : 0) || easy(b) - easy(a) || filledPeers(b) - filledPeers(a));
+        const cage = (i) => (cageForced(i) ? 1 : 0);
+        options.sort((a, b) => (state.cells[b].v ? 1 : 0) - (state.cells[a].v ? 1 : 0) || cage(b) - cage(a) || easy(b) - easy(a) || filledPeers(b) - filledPeers(a));
         target = options[0];
       }
       const d = solution[target];
       const before = state.cells[target];
       const rc = { r: Math.floor(target / 9) + 1, c: (target % 9) + 1, d };
       if (before.v) api.toast(api.t('hint.wrong', rc), { duration: 5000 });
+      else if (cageForced(target)) api.toast(api.t('hint.cage', { ...rc, sum: cages[cageOf[target]].sum }), { duration: 5000 });
       else {
         const why = explainPlacement(state.cells.map((x) => x.v), target, d);
         const key = why.kind === 'hidden' ? `hint.hidden.${why.unit}` : `hint.${why.kind}`;

@@ -45,6 +45,7 @@ export default {
     en: {
       'killer.name': 'Killer Sudoku',
       'killer.desc': 'Sudoku with no given numbers, only cage sums.',
+      'hint.cage': 'The cage of {sum} has one empty cell left, so row {r}, column {c} is {d}.',
       'killer.boardLabel': 'Killer Sudoku grid, 9 by 9',
       'killer.cageLabel': 'cage sum {sum} over {n} cells',
       'killer.cageInfo': 'Cage {sum} in {n}',
@@ -57,6 +58,7 @@ export default {
     'pt-BR': {
       'killer.name': 'Killer Sudoku',
       'killer.desc': 'Sudoku sem números dados, só somas de gaiolas.',
+      'hint.cage': 'A gaiola de {sum} tem só uma casa vazia, então a linha {r}, coluna {c} é {d}.',
       'killer.boardLabel': 'Grade de Killer Sudoku, 9 por 9',
       'killer.cageLabel': 'gaiola com soma {sum} em {n} células',
       'killer.cageInfo': 'Gaiola {sum} em {n}',

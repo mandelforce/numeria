@@ -31,6 +31,10 @@ export class History {
     return move;
   }
 
+  clearRedo() {
+    this.future = [];
+  }
+
   get canUndo() {
     return this.past.length > 0;
   }

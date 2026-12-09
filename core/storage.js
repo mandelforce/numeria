@@ -63,15 +63,27 @@ export const AsyncStorage = {
   async clear() { ownKeys().forEach(rawRemove); },
 };
 
+// A stored value of the wrong shape (a JSON null, or an array where an object belongs,
+// e.g. from a hand-edited backup) must not reach callers that spread or index it.
+function sameShape(value, fallback) {
+  if (value === null || value === undefined) return false;
+  if (fallback === null || fallback === undefined) return true;
+  if (Array.isArray(fallback)) return Array.isArray(value);
+  if (typeof fallback === 'object') return typeof value === 'object' && !Array.isArray(value);
+  return typeof value === typeof fallback;
+}
+
 export const Store = {
   get(key, fallback = null) {
     const raw = rawGet(key);
     if (raw === null || raw === undefined) return fallback;
+    let value;
     try {
-      return JSON.parse(raw);
+      value = JSON.parse(raw);
     } catch {
       return fallback;
     }
+    return sameShape(value, fallback) ? value : fallback;
   },
   set(key, value) {
     return rawSet(key, JSON.stringify(value));

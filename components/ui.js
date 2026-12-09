@@ -49,6 +49,17 @@ export function toolButton({ svg, label, onClick, toggle = false, badge = null }
   return btn;
 }
 
+// Open sheets, topmost last: only the top one answers keys, and the app behind is hidden from
+// assistive tech while any is open (inert would do both, but needs iOS 15.5).
+const sheetStack = [];
+
+function setAppHidden(on) {
+  const app = document.getElementById('app');
+  if (!app) return;
+  if (on) app.setAttribute('aria-hidden', 'true');
+  else app.removeAttribute('aria-hidden');
+}
+
 // Bottom sheet dialog, reachable with one thumb.
 // actions: [{ label, onClick, variant: 'primary'|'secondary'|'danger', svg }]
 // An action's onClick may return false to keep the sheet open.
@@ -85,9 +96,28 @@ export function showSheet({ title, body = null, actions = [], dismissible = true
   const backdrop = h('div', { class: 'sheet-backdrop' }, panel);
 
   function onKey(e) {
+    if (sheetStack[sheetStack.length - 1] !== panel) return;
     if (e.key === 'Escape' && dismissible) {
       e.stopPropagation();
       close('dismiss');
+      return;
+    }
+    if (e.key === 'Tab') {
+      // keep keyboard focus inside the sheet
+      const items = [...panel.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.disabled);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!panel.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   }
 
@@ -95,6 +125,9 @@ export function showSheet({ title, body = null, actions = [], dismissible = true
     if (closed) return;
     closed = true;
     document.removeEventListener('keydown', onKey, true);
+    const at = sheetStack.indexOf(panel);
+    if (at >= 0) sheetStack.splice(at, 1);
+    if (!sheetStack.length) setAppHidden(false);
     backdrop.classList.remove('open');
     const remove = () => backdrop.remove();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) remove();
@@ -107,6 +140,8 @@ export function showSheet({ title, body = null, actions = [], dismissible = true
     if (e.target === backdrop && dismissible) close('dismiss');
   });
   document.addEventListener('keydown', onKey, true);
+  sheetStack.push(panel);
+  setAppHidden(true);
   document.body.append(backdrop);
   requestAnimationFrame(() => {
     backdrop.classList.add('open');
