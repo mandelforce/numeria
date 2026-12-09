@@ -26,6 +26,7 @@ export default {
   score,
   actions,
   extra: (state) => state.moves,
+  extraLow: true, // fewer moves is better
   overKey: 'slidepuzzle.solved',
   GameView: SlidePuzzleView,
 

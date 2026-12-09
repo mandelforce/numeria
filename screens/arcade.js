@@ -202,7 +202,7 @@ export function ArcadePlayScreen(root, { id, level }) {
       state = next;
       haptic('tap');
       view.render(state);
-      noteArcadeScore(id, variant, game.score(state), extraOf(game, state));
+      noteArcadeScore(id, variant, game.score(state), extraOf(game, state), !!game.extraLow);
       updateStatus();
       if (game.isOver(state)) finish();
       else scheduleSave();
@@ -226,7 +226,7 @@ export function ArcadePlayScreen(root, { id, level }) {
       clearSession(id);
       const s = game.score(state);
       const extra = extraOf(game, state);
-      const { isBest } = recordArcadeEnd(id, variant, { score: s, extra, previousBest });
+      const { isBest } = recordArcadeEnd(id, variant, { score: s, extra, previousBest, extraLow: !!game.extraLow });
       haptic('success');
       updateStatus();
       overTimer = setTimeout(() => {

@@ -762,3 +762,17 @@ test('sliding games refuse an unknown direction instead of sliding down', () => 
 test('Close Numbers lists no actions once its moves are used up', () => {
   assert.deepEqual(actionsCN({ ...initCN('5', 3), movesLeft: 0 }), []);
 });
+
+test('a lower-is-better extra keeps the lowest finished run', async () => {
+  const { Store } = await import('../core/storage.js');
+  const { noteArcadeScore, recordArcadeEnd, getArcadeStats } = await import('../core/arcade.js');
+  Store.remove('arcade');
+  noteArcadeScore('slidepuzzle', '3', 0, 120, true); // moves while playing are not a best
+  assert.equal(getArcadeStats('slidepuzzle', '3').bestExtra, 0);
+  recordArcadeEnd('slidepuzzle', '3', { score: 500, extra: 40, previousBest: 0, extraLow: true });
+  recordArcadeEnd('slidepuzzle', '3', { score: 400, extra: 60, previousBest: 500, extraLow: true });
+  assert.equal(getArcadeStats('slidepuzzle', '3').bestExtra, 40);
+  recordArcadeEnd('merge', '4', { score: 10, extra: 64, previousBest: 0 });
+  recordArcadeEnd('merge', '4', { score: 10, extra: 32, previousBest: 10 });
+  assert.equal(getArcadeStats('merge', '4').bestExtra, 64);
+});
