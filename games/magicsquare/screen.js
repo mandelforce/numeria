@@ -13,6 +13,7 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
   const target = magicSum(n);
   const state = savedState || { cells: givens.map((v) => (v ? { v, fixed: true } : { v: 0 })) };
   let sel = Math.max(0, givens.findIndex((v) => !v));
+  let active = 0; // digit-first: the number a cell tap places (it stays active until tapped again)
   let typed = '';
   let typedTimer = null;
 
@@ -54,7 +55,7 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
     const cell = e.target.closest('.mq-cell');
     if (!cell) return;
     e.preventDefault();
-    select(Number(cell.dataset.i));
+    tapCell(Number(cell.dataset.i));
   });
   // The target line makes the content taller than the square slot, so the slot sizes to its content.
   boardEl.classList.add('free-size');
@@ -82,6 +83,35 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
       api.haptic('select');
     }
     render();
+  }
+
+  // Digit-first input. A chip tap activates its number (and, with nothing active before, also puts it in the
+  // selected cell). Each number exists once, so a cell tap with a number active MOVES it there if it is already on
+  // the board. A filled cell is never overwritten by another number; tapping the cell that holds it clears it.
+  function pressChip(v) {
+    const was = active;
+    active = was === v ? 0 : v;
+    if (!was && active) put(v);
+    render();
+  }
+
+  function tapCell(i) {
+    select(i);
+    const v = active;
+    const cell = state.cells[i];
+    if (!v || frozen(cell)) return;
+    if (cell.v === v) return put(0);
+    if (cell.v) return;
+    const from = state.cells.findIndex((c) => c.v === v);
+    if (from < 0) return put(v);
+    if (frozen(state.cells[from])) return;
+    api.commit(
+      [
+        { i: from, before: state.cells[from], after: { v: 0 } },
+        { i, before: cell, after: { v } },
+      ],
+      { mistake: v !== solution[i] },
+    );
   }
 
   function put(v) {
@@ -159,11 +189,11 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
 
   let chipKey = '';
   function renderChips(missing) {
-    const key = missing.join(',');
+    const key = `${missing.join(',')}|${active}`;
     if (key === chipKey) return;
     chipKey = key;
     chips.replaceChildren(
-      ...missing.map((v) => h('button', { type: 'button', class: 'hd-chip', 'aria-label': String(v), onClick: () => put(v) }, String(v))),
+      ...missing.map((v) => h('button', { type: 'button', class: `hd-chip${v === active ? ' active' : ''}`, 'aria-pressed': v === active ? 'true' : 'false', 'aria-label': String(v), onClick: () => pressChip(v) }, String(v))),
     );
     if (!missing.length) chips.append(h('span', { class: 'hd-allin' }, api.t('magicsquare.allPlaced')));
   }
@@ -177,6 +207,7 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
       if (cell.fixed) cls += ' given';
       if (cell.locked) cls += ' hinted';
       if (i === sel) cls += ' sel';
+      else if (active && cell.v === active) cls += ' same';
       if (s.autoCheck && wrongAt(i)) cls += ' err';
       const el = cellEls[i];
       if (el.className !== cls) el.className = cls;
@@ -199,7 +230,7 @@ export function MagicSquareScreen({ puzzle, savedState, api, boardEl, toolsEl, c
     });
     const have = placed();
     const missing = [];
-    for (let v = 1; v <= total; v++) if (!have.has(v)) missing.push(v);
+    for (let v = 1; v <= total; v++) if (!have.has(v) || v === active) missing.push(v);
     renderChips(missing);
     eraseBtn.disabled = frozen(cur) || !cur.v;
   }
