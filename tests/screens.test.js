@@ -212,23 +212,27 @@ for (const id of ['sudoku', 'killer', 'futoshiki', 'kenken', 'skyscrapers', 'kak
   });
 }
 
-test('sudoku: digit-first input toggles notes in notes mode', () => {
-  const ui = mountWithUi(listGames().find((g) => g.id === 'sudoku'));
-  const cells = ui.controller.state.cells;
-  const [a, b] = cells.map((c, i) => (!c.v && !c.fixed ? i : -1)).filter((i) => i >= 0);
-  ui.controller.onKey(key('n')); // notes mode on
-  ui.tapCell(a);
-  ui.pressKey(4); // activates 4 and notes it in the selected cell
-  assert.equal(cells[a].n, 1 << 4);
-  assert.equal(cells[a].v, 0);
-  ui.tapCell(b);
-  assert.equal(cells[b].n, 1 << 4, 'tapped cell gets the note');
-  ui.tapCell(b);
-  assert.equal(cells[b].n, 0, 'tapping again removes the note');
-  ui.api.undo();
-  assert.equal(cells[b].n, 1 << 4, 'undo restores the note');
-});
-
+for (const id of ['sudoku', 'killer', 'futoshiki', 'kenken', 'skyscrapers', 'kakuro', 'suguru', 'fillomino']) {
+  test(`${id}: digit-first input toggles notes in notes mode`, () => {
+    const ui = mountWithUi(listGames().find((g) => g.id === id));
+    const cells = ui.controller.state.cells;
+    const [a, b] = cells.map((c, i) => (!c.v && !c.fixed && !c.locked && ui.puzzle.solution[i] ? i : -1)).filter((i) => i >= 0);
+    ui.controller.onKey(key('n')); // notes mode on
+    ui.tapCell(a);
+    ui.pressKey(3); // activates 3 and notes it in the selected cell
+    assert.equal(cells[a].n, 1 << 3);
+    assert.equal(cells[a].v, 0);
+    ui.tapCell(b);
+    assert.equal(cells[b].n, 1 << 3, 'tapped cell gets the note');
+    ui.tapCell(b);
+    assert.equal(cells[b].n, 0, 'tapping again removes the note');
+    ui.api.undo();
+    assert.equal(cells[b].n, 1 << 3, 'undo restores the note');
+    ui.pressKey(3); // deactivate: taps no longer add notes
+    ui.tapCell(b);
+    assert.equal(cells[b].n, 1 << 3, 'nothing changes once deactivated');
+  });
+}
 
 // Hidato and Sujiko use each number once, so an active number moves to the tapped cell.
 for (const id of ['hidato', 'sujiko', 'magicsquare']) {
