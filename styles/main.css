@@ -1977,6 +1977,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
 .hd-cell.given { color: var(--ink); font-weight: 850; background: var(--surface-2); }
 .hd-cell.near { box-shadow: inset 0 0 0 3px var(--pen); }
 .hd-cell.chain { background: var(--highlight-soft); }
+.hd-cell.same, .sj-cell.same { background: var(--highlight-soft); }
 .hd-cell.sel { background: var(--highlight); color: var(--on-highlight); }
 .hd-cell.err { background: var(--error-soft); color: var(--error); }
 .hd-cell.hinted::after { content: ""; position: absolute; right: 3px; bottom: 3px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.55; }
@@ -1997,7 +1998,7 @@ html[data-theme="dark"] .switch:checked { background: var(--pen); }
   font-weight: 800;
 }
 .hd-chip.sugg { border-color: var(--ink); background: var(--highlight-soft); }
-.hd-chip:active { background: var(--highlight); color: var(--on-highlight); }
+.hd-chip.active, .hd-chip:active { background: var(--highlight); color: var(--on-highlight); }
 .hd-allin { align-self: center; color: var(--ink-2); font-weight: 700; }
 
 .tile-board.tappable .tile-cell { cursor: pointer; }
