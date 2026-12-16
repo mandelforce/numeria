@@ -475,6 +475,9 @@ h1, h2, h3, p { margin: 0; }
 .key:active { background: var(--highlight); color: var(--on-highlight); box-shadow: none; }
 .key-num { font-size: 1.875rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .key-sub { font-size: 0.6875rem; font-weight: 700; color: var(--ink-2); margin-top: 3px; }
+.key.active { background: var(--highlight); color: var(--on-highlight); box-shadow: none; }
+.key.active .key-sub { color: inherit; }
+.key.active .key-num { color: inherit; }
 .key.done .key-num { color: var(--line); }
 .key-erase .icon { width: 26px; height: 26px; }
 .keypad.notes .key { box-shadow: inset 0 0 0 1.5px var(--pen); }

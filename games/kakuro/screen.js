@@ -57,7 +57,7 @@ export function KakuroScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
     const cell = e.target.closest('.kk-cell');
     if (!cell) return;
     e.preventDefault();
-    select(Number(cell.dataset.i));
+    tapCell(Number(cell.dataset.i));
   });
   boardEl.append(board);
 
@@ -68,7 +68,7 @@ export function KakuroScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
   const acrossInfo = h('span', { class: 'kk-run' });
   const downInfo = h('span', { class: 'kk-run' });
   const runBar = h('div', { class: 'kk-runbar', 'aria-live': 'polite' }, acrossInfo, downInfo);
-  const keypad = createKeypad({ onDigit: input, onErase: erase });
+  const keypad = createKeypad({ onDigit: input, onErase: erase, onActive: () => render() });
   controlsEl.append(runBar, keypad.el);
 
   // ---------- helpers ----------
@@ -84,6 +84,16 @@ export function KakuroScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
     sel = i;
     api.haptic('select');
     render();
+  }
+
+  // Digit-first input: with a digit active, tapping a cell selects it and enters that digit.
+  // A filled cell is never overwritten by a different digit (that would hint which entries are right);
+  // tapping one that holds the active digit clears it, as before.
+  function tapCell(i) {
+    select(i);
+    const d = keypad.active;
+    const cell = state.cells[i];
+    if (d && sel === i && editable(i) && (!cell.v || (cell.v === d && !notesMode))) input(d);
   }
 
   function toggleNotes() {
@@ -241,7 +251,7 @@ export function KakuroScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
   // ---------- render ----------
   function render() {
     const s = api.settings();
-    const selVal = sel >= 0 ? state.cells[sel].v : 0;
+    const selVal = keypad.active || (sel >= 0 ? state.cells[sel].v : 0);
     const [selA, selD] = sel >= 0 ? cellRuns[sel] : [-1, -1];
     const inRun = new Set();
     if (s.highlightArea && sel >= 0) {
@@ -256,7 +266,7 @@ export function KakuroScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
       let cls = 'kk-cell';
       if (cell.locked) cls += ' hinted';
       if (i === sel) cls += ' sel';
-      else if (s.highlightSame && selVal && cell.v === selVal) cls += ' same';
+      else if (selVal && (s.highlightSame || keypad.active) && cell.v === selVal) cls += ' same';
       else if (inRun.has(i)) cls += ' peer';
       if (wrong) cls += ' err';
       if (el.className !== cls) el.className = cls;

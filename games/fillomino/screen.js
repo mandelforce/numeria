@@ -43,7 +43,7 @@ export function FillominoScreen({ puzzle, savedState, api, boardEl, toolsEl, con
     const cell = e.target.closest('.fm-cell');
     if (!cell) return;
     e.preventDefault();
-    select(Number(cell.dataset.i));
+    tapCell(Number(cell.dataset.i));
   });
   boardEl.append(board);
 
@@ -52,7 +52,7 @@ export function FillominoScreen({ puzzle, savedState, api, boardEl, toolsEl, con
   toolsEl.append(notesBtn);
   const digits = Array.from({ length: maxDigit }, (_, k) => k + 1);
   const columns = maxDigit + 1 <= 6 ? maxDigit + 1 : Math.ceil((maxDigit + 1) / 2);
-  const keypad = createKeypad({ digits, onDigit: input, onErase: erase, columns });
+  const keypad = createKeypad({ digits, onDigit: input, onErase: erase, onActive: () => render(), columns });
   controlsEl.append(keypad.el);
 
   // ---------- helpers ----------
@@ -75,6 +75,16 @@ export function FillominoScreen({ puzzle, savedState, api, boardEl, toolsEl, con
     sel = i;
     api.haptic('select');
     render();
+  }
+
+  // Digit-first input: with a digit active, tapping a cell selects it and enters that digit.
+  // A filled cell is never overwritten by a different digit (that would hint which entries are right);
+  // tapping one that holds the active digit clears it, as before.
+  function tapCell(i) {
+    select(i);
+    const d = keypad.active;
+    const cell = state.cells[i];
+    if (d && sel === i && editable(cell) && (!cell.v || (cell.v === d && !notesMode))) input(d);
   }
 
   function toggleNotes() {
@@ -193,7 +203,7 @@ export function FillominoScreen({ puzzle, savedState, api, boardEl, toolsEl, con
   // ---------- render ----------
   function render() {
     const s = api.settings();
-    const selVal = state.cells[sel].v;
+    const selVal = keypad.active || state.cells[sel].v;
     const counts = new Array(maxDigit + 1).fill(0);
     const done = new Set();
     const over = new Set();
@@ -214,7 +224,7 @@ export function FillominoScreen({ puzzle, savedState, api, boardEl, toolsEl, con
       if (cell.fixed) cls += ' given';
       if (cell.locked) cls += ' hinted';
       if (i === sel) cls += ' sel';
-      else if (s.highlightSame && selVal && cell.v === selVal) cls += ' same';
+      else if (selVal && (s.highlightSame || keypad.active) && cell.v === selVal) cls += ' same';
       else if (s.highlightArea && (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel))) cls += ' peer';
       if (done.has(i)) cls += ' done';
       if (over.has(i) && s.autoCheck) cls += ' over';

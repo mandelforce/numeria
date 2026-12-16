@@ -38,7 +38,7 @@ class FakeEl extends FakeNode {
   appendChild(n) { this.children.push(n); return n; }
   replaceChildren(...nodes) { this.children = nodes; }
   remove() {}
-  addEventListener() {}
+  addEventListener(type, fn) { (this.listeners ||= {})[type] = fn; }
   removeEventListener() {}
   insertAdjacentHTML() {}
   closest() { return null; }
@@ -95,6 +95,43 @@ function mount(game, level, settingsPatch = {}) {
   return { puzzle, controller, api };
 }
 
+// Like mount(), but keeps the elements and records undo, so a test can tap the real keypad and board.
+function mountWithUi(game, level = 'easy') {
+  const puzzle = game.generatePuzzle(level, 20240229);
+  const settings = { ...DEFAULT_SETTINGS };
+  const boardEl = new FakeEl('div');
+  const controlsEl = new FakeEl('div');
+  const history = [];
+  let controller = null;
+  const api = {
+    commit(patches) {
+      const applied = patches.filter((p) => !(controller.state.cells[p.i].fixed || controller.state.cells[p.i].locked));
+      for (const p of applied) controller.state.cells[p.i] = { ...p.after };
+      history.push(applied);
+      controller.render();
+    },
+    undo() {
+      for (const p of history.pop()) controller.state.cells[p.i] = { ...p.before };
+      controller.render();
+    },
+    settings: () => settings,
+    haptic() {},
+    t,
+    toast() {},
+  };
+  controller = game.GameScreen({ puzzle, savedState: null, level, api, boardEl, toolsEl: new FakeEl('div'), controlsEl });
+  controller.render();
+  const find = (el, test) => (test(el) ? [el] : (el.children || []).flatMap((c) => find(c, test)));
+  const keypad = find(controlsEl, (e) => e.className === 'keypad')[0];
+  const keys = find(keypad, (e) => (e.className || '').startsWith('key') && e.listeners?.click);
+  return {
+    puzzle, controller, api,
+    pressKey: (d) => keys.find((k) => k.getAttribute('aria-label') === String(d)).listeners.click(),
+    keyOn: (d) => keys.find((k) => k.getAttribute('aria-label') === String(d)).classList.contains('active'),
+    tapCell: (i) => boardEl.children[0].listeners.pointerdown({ target: { closest: () => ({ dataset: { i: String(i) } }) }, preventDefault() {} }),
+  };
+}
+
 // Games where a cell is marked by tapping, not by typing the answer: the cursor is not placed on a solution cell.
 const TAP_GAMES = new Set(['nonogram', 'hitori', 'lightup', 'tents', 'nurikabe', 'slitherlink', 'minesweeper', 'hashi', 'crosssums', 'findnum', 'hidato', 'sujiko', 'magicsquare', 'kakurasu', 'nonopic', 'dominosa', 'numberlink']);
 
@@ -128,3 +165,65 @@ for (const game of listGames()) {
     });
   }
 }
+
+
+// Digit-first input: a keypad digit stays active and every tapped cell receives it.
+for (const id of ['sudoku', 'killer', 'futoshiki', 'kenken', 'skyscrapers', 'kakuro', 'suguru', 'fillomino']) {
+  test(`${id}: digit-first input places, switches, undoes and deactivates`, () => {
+    const game = listGames().find((g) => g.id === id);
+    const ui = mountWithUi(game);
+    const cells = ui.controller.state.cells;
+    const empty = cells.map((c, i) => (!c.v && !c.fixed && !c.locked && ui.puzzle.solution[i] ? i : -1)).filter((i) => i >= 0);
+    const [a, b, c] = empty;
+    const dA = ui.puzzle.solution[a];
+    const dB = ui.puzzle.solution[b];
+
+    // Cell first, then digit: the digit is entered and becomes active.
+    ui.tapCell(a);
+    ui.pressKey(dA);
+    assert.equal(cells[a].v, dA);
+    assert.ok(ui.keyOn(dA), 'key is marked active');
+
+    // Active digit: tapping another cell enters it there (use a digit that fits b, if it differs, by switching first).
+    ui.pressKey(dB); // switch: must not overwrite the selected cell
+    assert.equal(cells[a].v, dA, 'switching keys leaves the selected cell alone');
+    assert.ok(ui.keyOn(dB) && !ui.keyOn(dA));
+    ui.tapCell(b);
+    assert.equal(cells[b].v, dB, 'tapped cell receives the active digit');
+    ui.tapCell(b);
+    assert.equal(cells[b].v, 0, 'tapping a cell that already holds the digit clears it');
+
+    // A filled cell is not overwritten by a different digit.
+    ui.tapCell(a);
+    assert.equal(cells[a].v, dA, 'filled cell keeps its digit when a different digit is active');
+
+    // Undo restores the previous cell state.
+    ui.tapCell(b);
+    assert.equal(cells[b].v, dB);
+    ui.api.undo();
+    assert.equal(cells[b].v, 0, 'undo works for digit-first placement');
+
+    // Same key again deactivates: tapping cells only selects them.
+    ui.pressKey(dB);
+    assert.ok(!ui.keyOn(dB));
+    ui.tapCell(c);
+    assert.equal(cells[c].v, 0, 'nothing is placed once the digit is deactivated');
+  });
+}
+
+test('sudoku: digit-first input toggles notes in notes mode', () => {
+  const ui = mountWithUi(listGames().find((g) => g.id === 'sudoku'));
+  const cells = ui.controller.state.cells;
+  const [a, b] = cells.map((c, i) => (!c.v && !c.fixed ? i : -1)).filter((i) => i >= 0);
+  ui.controller.onKey(key('n')); // notes mode on
+  ui.tapCell(a);
+  ui.pressKey(4); // activates 4 and notes it in the selected cell
+  assert.equal(cells[a].n, 1 << 4);
+  assert.equal(cells[a].v, 0);
+  ui.tapCell(b);
+  assert.equal(cells[b].n, 1 << 4, 'tapped cell gets the note');
+  ui.tapCell(b);
+  assert.equal(cells[b].n, 0, 'tapping again removes the note');
+  ui.api.undo();
+  assert.equal(cells[b].n, 1 << 4, 'undo restores the note');
+});

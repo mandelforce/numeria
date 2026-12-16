@@ -85,7 +85,7 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
       const cell = e.target.closest('.sd-cell');
       if (!cell) return;
       e.preventDefault();
-      select(Number(cell.dataset.i));
+      tapCell(Number(cell.dataset.i));
     });
     boardEl.append(board);
 
@@ -95,7 +95,7 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
     toolsEl.append(notesBtn, fillBtn);
 
     const cageInfo = cages ? h('div', { class: 'kk-runbar', 'aria-live': 'polite' }, h('span', { class: 'kk-run' })) : null;
-    const keypad = createKeypad({ onDigit: input, onErase: erase });
+    const keypad = createKeypad({ onDigit: input, onErase: erase, onActive: () => render() });
     if (cageInfo) controlsEl.append(cageInfo);
     controlsEl.append(keypad.el);
 
@@ -105,6 +105,16 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
       sel = i;
       api.haptic('select');
       render();
+    }
+
+    // Digit-first input: with a digit active, tapping a cell selects it and enters that digit.
+    // A filled cell is never overwritten by a different digit (that would hint which entries are right);
+    // tapping one that holds the active digit clears it, as before.
+    function tapCell(i) {
+      select(i);
+      const d = keypad.active;
+      const cell = state.cells[i];
+      if (d && sel === i && editable(cell) && (!cell.v || (cell.v === d && !notesMode))) input(d);
     }
 
     function toggleNotes() {
@@ -276,7 +286,7 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
     function render() {
       const s = api.settings();
       const selCell = state.cells[sel];
-      const selVal = selCell ? selCell.v : 0;
+      const selVal = keypad.active || (selCell ? selCell.v : 0);
       const counts = new Array(10).fill(0);
       const selCage = cages ? cageOf[sel] : -1;
 
@@ -292,7 +302,7 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
         if (sumEls.has(cageOf[i]) && cages[cageOf[i]].cells[0] === i) cls += ' has-sum';
         if (selCage >= 0 && cageOf[i] === selCage) cls += ' in-cage';
         if (i === sel) cls += ' sel';
-        else if (s.highlightSame && selVal && cell.v === selVal) cls += ' same';
+        else if (selVal && (s.highlightSame || keypad.active) && cell.v === selVal) cls += ' same';
         else if (s.highlightArea && peerSets[sel].has(i)) cls += ' peer';
         if (wrong) cls += ' err';
         if (el.className !== cls) el.className = cls;
@@ -309,7 +319,7 @@ export function createSudokuScreen({ boardLabelKey = 'sudoku.boardLabel' } = {})
           for (let d = 1; d <= 9; d++) {
             const on = cell.n & (1 << d);
             if (on) list.push(d);
-            const hit = on && s.highlightSame && d === selVal;
+            const hit = on && (s.highlightSame || keypad.active) && d === selVal;
             html += `<span${hit ? ' class="hit"' : ''}>${on ? d : ''}</span>`;
           }
           content = html + '</span>';
