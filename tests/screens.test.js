@@ -122,12 +122,13 @@ function mountWithUi(game, level = 'easy') {
   controller = game.GameScreen({ puzzle, savedState: null, level, api, boardEl, toolsEl: new FakeEl('div'), controlsEl });
   controller.render();
   const find = (el, test) => (test(el) ? [el] : (el.children || []).flatMap((c) => find(c, test)));
-  const keypad = find(controlsEl, (e) => e.className === 'keypad')[0];
-  const keys = find(keypad, (e) => (e.className || '').startsWith('key') && e.listeners?.click);
+  const keypad = find(controlsEl, (e) => e.className === 'keypad' || e.className === 'hd-chips')[0];
+  // Chips are rebuilt on render, so look the keys up fresh each time.
+  const keys = () => find(keypad, (e) => /^(key|hd-chip)/.test(e.className || '') && e.listeners?.click);
   return {
     puzzle, controller, api,
-    pressKey: (d) => keys.find((k) => k.getAttribute('aria-label') === String(d)).listeners.click(),
-    keyOn: (d) => keys.find((k) => k.getAttribute('aria-label') === String(d)).classList.contains('active'),
+    pressKey: (d) => keys().find((k) => k.getAttribute('aria-label') === String(d)).listeners.click(),
+    keyOn: (d) => keys().find((k) => k.getAttribute('aria-label') === String(d)).classList.contains('active'),
     tapCell: (i) => boardEl.children[0].listeners.pointerdown({ target: { closest: () => ({ dataset: { i: String(i) } }) }, preventDefault() {} }),
   };
 }
@@ -227,3 +228,42 @@ test('sudoku: digit-first input toggles notes in notes mode', () => {
   ui.api.undo();
   assert.equal(cells[b].n, 1 << 4, 'undo restores the note');
 });
+
+
+// Hidato and Sujiko use each number once, so an active number moves to the tapped cell.
+for (const id of ['hidato', 'sujiko']) {
+  test(`${id}: digit-first input places, moves, protects filled cells, undoes and deactivates`, () => {
+    const ui = mountWithUi(listGames().find((g) => g.id === id));
+    const cells = ui.controller.state.cells;
+    const [a, b, c, d] = cells.map((cell, i) => (!cell.v && !cell.fixed ? i : -1)).filter((i) => i >= 0);
+    const missing = [...new Set(ui.puzzle.solution)].filter((v) => !cells.some((cell) => cell.v === v)).sort((x, y) => x - y);
+    const [v1, v2] = missing;
+
+    ui.tapCell(a);
+    ui.pressKey(v1); // cell first, then number: placed and active
+    assert.equal(cells[a].v, v1);
+    assert.ok(ui.keyOn(v1), 'chip stays active after its number is placed');
+
+    ui.tapCell(b); // active number moves to the tapped empty cell
+    assert.equal(cells[b].v, v1);
+    assert.equal(cells[a].v, 0, 'old cell is emptied');
+    ui.api.undo();
+    assert.equal(cells[a].v, v1, 'undo puts it back in one step');
+    assert.equal(cells[b].v, 0);
+
+    ui.pressKey(v2); // switch number: selected cell untouched
+    assert.equal(cells[a].v, v1);
+    ui.tapCell(a); // filled with a different number: not overwritten
+    assert.equal(cells[a].v, v1);
+    ui.tapCell(c);
+    assert.equal(cells[c].v, v2);
+
+    ui.tapCell(c); // holds the active number: cleared
+    assert.equal(cells[c].v, 0);
+
+    ui.pressKey(v2); // deactivate
+    assert.ok(!ui.keyOn(v2));
+    ui.tapCell(d);
+    assert.equal(cells[d].v, 0, 'nothing is placed once deactivated');
+  });
+}
