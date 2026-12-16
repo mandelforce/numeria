@@ -193,6 +193,10 @@ for (const id of ['sudoku', 'killer', 'futoshiki', 'kenken', 'skyscrapers', 'kak
     ui.tapCell(b);
     assert.equal(cells[b].v, 0, 'tapping a cell that already holds the digit clears it');
 
+    // A filled cell is not overwritten by a different digit.
+    ui.tapCell(a);
+    assert.equal(cells[a].v, dA, 'filled cell keeps its digit when a different digit is active');
+
     // Undo restores the previous cell state.
     ui.tapCell(b);
     assert.equal(cells[b].v, dB);

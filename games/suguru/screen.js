@@ -81,10 +81,13 @@ export function SuguruScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
   }
 
   // Digit-first input: with a digit active, tapping a cell selects it and enters that digit.
+  // A filled cell is never overwritten by a different digit (that would hint which entries are right);
+  // tapping one that holds the active digit clears it, as before.
   function tapCell(i) {
     select(i);
     const d = keypad.active;
-    if (d && sel === i && editable(state.cells[i])) input(d);
+    const cell = state.cells[i];
+    if (d && sel === i && editable(cell) && (!cell.v || (cell.v === d && !notesMode))) input(d);
   }
 
   function toggleNotes() {
