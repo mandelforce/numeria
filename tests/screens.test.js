@@ -129,7 +129,7 @@ function mountWithUi(game, level = 'easy') {
     puzzle, controller, api,
     pressKey: (d) => keys().find((k) => k.getAttribute('aria-label') === String(d)).listeners.click(),
     keyOn: (d) => keys().find((k) => k.getAttribute('aria-label') === String(d)).classList.contains('active'),
-    tapCell: (i) => boardEl.children[0].listeners.pointerdown({ target: { closest: () => ({ dataset: { i: String(i) } }) }, preventDefault() {} }),
+    tapCell: (i) => find(boardEl, (e) => e.listeners?.pointerdown)[0].listeners.pointerdown({ target: { closest: () => ({ dataset: { i: String(i) } }) }, preventDefault() {} }),
   };
 }
 
@@ -231,7 +231,7 @@ test('sudoku: digit-first input toggles notes in notes mode', () => {
 
 
 // Hidato and Sujiko use each number once, so an active number moves to the tapped cell.
-for (const id of ['hidato', 'sujiko']) {
+for (const id of ['hidato', 'sujiko', 'magicsquare']) {
   test(`${id}: digit-first input places, moves, protects filled cells, undoes and deactivates`, () => {
     const ui = mountWithUi(listGames().find((g) => g.id === id));
     const cells = ui.controller.state.cells;
