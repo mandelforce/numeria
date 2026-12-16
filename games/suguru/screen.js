@@ -55,7 +55,7 @@ export function SuguruScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
     const cell = e.target.closest('.sg-cell');
     if (!cell) return;
     e.preventDefault();
-    select(Number(cell.dataset.i));
+    tapCell(Number(cell.dataset.i));
   });
   boardEl.append(board);
 
@@ -64,7 +64,7 @@ export function SuguruScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
   toolsEl.append(notesBtn);
   const digits = Array.from({ length: maxDigit }, (_, k) => k + 1);
   const columns = maxDigit + 1;
-  const keypad = createKeypad({ digits, onDigit: input, onErase: erase, columns });
+  const keypad = createKeypad({ digits, onDigit: input, onErase: erase, onActive: () => render(), columns });
   controlsEl.append(keypad.el);
 
   // ---------- helpers ----------
@@ -78,6 +78,13 @@ export function SuguruScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
     sel = i;
     api.haptic('select');
     render();
+  }
+
+  // Digit-first input: with a digit active, tapping a cell selects it and enters that digit.
+  function tapCell(i) {
+    select(i);
+    const d = keypad.active;
+    if (d && sel === i && editable(state.cells[i])) input(d);
   }
 
   function toggleNotes() {
@@ -199,7 +206,7 @@ export function SuguruScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
   // ---------- render ----------
   function render() {
     const s = api.settings();
-    const selVal = state.cells[sel].v;
+    const selVal = keypad.active || state.cells[sel].v;
     const counts = new Array(maxDigit + 1).fill(0);
 
     for (let i = 0; i < n * n; i++) {
@@ -211,7 +218,7 @@ export function SuguruScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
       if (cell.fixed) cls += ' given';
       if (cell.locked) cls += ' hinted';
       if (i === sel) cls += ' sel';
-      else if (s.highlightSame && selVal && cell.v === selVal) cls += ' same';
+      else if (selVal && (s.highlightSame || keypad.active) && cell.v === selVal) cls += ' same';
       else if (s.highlightArea && (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel))) cls += ' peer';
       if (wrong) cls += ' err';
       if (el.className !== cls) el.className = cls;

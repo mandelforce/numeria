@@ -64,7 +64,7 @@ export function KenKenScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
     const cell = e.target.closest('.kn-cell');
     if (!cell) return;
     e.preventDefault();
-    select(Number(cell.dataset.i));
+    tapCell(Number(cell.dataset.i));
   });
   boardEl.append(board);
 
@@ -73,7 +73,7 @@ export function KenKenScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
   toolsEl.append(notesBtn);
   const digits = Array.from({ length: n }, (_, k) => k + 1);
   const columns = n + 1 <= 5 ? n + 1 : Math.ceil((n + 1) / 2);
-  const keypad = createKeypad({ digits, onDigit: input, onErase: erase, columns });
+  const keypad = createKeypad({ digits, onDigit: input, onErase: erase, onActive: () => render(), columns });
   controlsEl.append(keypad.el);
 
   // ---------- helpers ----------
@@ -96,6 +96,13 @@ export function KenKenScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
     sel = i;
     api.haptic('select');
     render();
+  }
+
+  // Digit-first input: with a digit active, tapping a cell selects it and enters that digit.
+  function tapCell(i) {
+    select(i);
+    const d = keypad.active;
+    if (d && sel === i && editable(state.cells[i])) input(d);
   }
 
   function toggleNotes() {
@@ -215,7 +222,7 @@ export function KenKenScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
   // ---------- render ----------
   function render() {
     const s = api.settings();
-    const selVal = state.cells[sel].v;
+    const selVal = keypad.active || state.cells[sel].v;
     const selCage = cageOf[sel];
     const counts = new Array(n + 1).fill(0);
 
@@ -228,7 +235,7 @@ export function KenKenScreen({ puzzle, savedState, api, boardEl, toolsEl, contro
       if (cell.fixed) cls += ' given';
       if (cell.locked) cls += ' hinted';
       if (i === sel) cls += ' sel';
-      else if (s.highlightSame && selVal && cell.v === selVal) cls += ' same';
+      else if (selVal && (s.highlightSame || keypad.active) && cell.v === selVal) cls += ' same';
       else if (cageOf[i] === selCage) cls += ' incage';
       else if (s.highlightArea && (rowOf(i) === rowOf(sel) || colOf(i) === colOf(sel))) cls += ' peer';
       if (wrong) cls += ' err';
